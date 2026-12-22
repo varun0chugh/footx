@@ -1,4 +1,6 @@
-// Draws a FOOTX jersey as an SVG string, front or back, with optional name and number.
+// Draws a realistic FOOTX jersey as an SVG string, front or back, with optional name and number.
+// Layers: fabric colour + camo print, prints (badges, name, number), then fabric texture,
+// folds and studio lighting on top so everything reads as printed cloth.
 (function () {
   var uid = 0;
 
@@ -11,20 +13,19 @@
     };
   }
 
-  // Smooth closed blob through jittered points on an ellipse.
   function blob(r, cx, cy, rx, ry) {
-    var n = 9, pts = [];
+    var n = 10, pts = [];
     for (var i = 0; i < n; i++) {
-      var a = (i / n) * Math.PI * 2, k = 0.65 + r() * 0.6;
+      var a = (i / n) * Math.PI * 2, k = 0.6 + r() * 0.7;
       pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
     }
     var d = '';
     for (var j = 0; j < n; j++) {
       var p0 = pts[(j - 1 + n) % n], p1 = pts[j], p2 = pts[(j + 1) % n], p3 = pts[(j + 2) % n];
       if (j === 0) d += 'M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
-      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      d += 'C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+        (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' +
+        p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
     }
     return d + 'Z';
   }
@@ -33,13 +34,12 @@
   function camo(seed) {
     if (camoCache[seed]) return camoCache[seed];
     var r = rng(seed), d = '';
-    for (var y = -10; y < 470; y += 42) {
-      for (var x = -30 + (r() * 50); x < 440; x += 80 + r() * 50) {
-        d += blob(r, x, y + r() * 20, 34 + r() * 36, 14 + r() * 12);
+    for (var y = -10; y < 480; y += 40) {
+      for (var x = -30 + r() * 50; x < 440; x += 78 + r() * 50) {
+        d += blob(r, x, y + r() * 20, 34 + r() * 34, 13 + r() * 11);
       }
     }
-    camoCache[seed] = d;
-    return d;
+    return (camoCache[seed] = d);
   }
 
   function esc(s) {
@@ -48,63 +48,104 @@
     });
   }
 
-  var BODY = 'M150 18 L100 32 L28 72 L4 150 L62 172 L86 128 L86 424 Q200 434 314 424 L314 128 L338 172 L396 150 L372 72 L300 32 L250 18 Q200 40 150 18 Z';
+  // FX monogram (600 x 300), redrawn from the FOOTX crest. The gap where the strokes cross is a mask.
+  function fxShapes(mid) {
+    return '<mask id="' + mid + '"><rect width="600" height="300" fill="#fff"/><polygon points="285,95 375,95 525,285 440,285" fill="none" stroke="#000" stroke-width="22"/></mask>' +
+      '<polygon points="132,8 446,8 398,64 98,64"/><polygon points="92,96 300,96 262,150 162,150 78,262 6,262"/>' +
+      '<polygon points="512,40 594,40 254,285 170,285" mask="url(#' + mid + ')"/><polygon points="285,95 375,95 525,285 440,285"/>';
+  }
+  window.FOOTX_fx = function (cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 600 300" fill="currentColor" aria-hidden="true">' + fxShapes('fxm' + (uid++)) + '</svg>';
+  };
 
-  function fx(x, y, s, color) {
-    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="' + color + '">' +
-      '<polygon points="12,96 29,96 47,4 30,4"/><polygon points="30,4 80,4 73,19 27,19"/>' +
-      '<polygon points="22,46 60,46 54,61 19,61"/><polygon points="64,4 82,4 116,96 98,96"/>' +
-      '<polygon points="118,4 100,4 70,84 79,96"/></g>';
+  // Silhouette: sloped shoulders, set-in sleeves, gentle taper and curved hem.
+  var BODY = 'M140 24 C122 27 106 31 94 37 L40 64 C29 70 22 80 18 92 L3 148 C2 153 4 157 9 158 L61 175 C66 177 70 174 71 170 L85 130 C84 170 82 210 83 250 C84 320 81 380 82 432 C140 447 260 447 318 432 C319 380 316 320 317 250 C318 210 316 170 315 130 L329 170 C330 174 334 177 339 175 L391 158 C396 157 398 153 397 148 L382 92 C378 80 371 70 360 64 L306 37 C294 31 278 27 260 24 C238 34 162 34 140 24 Z';
+
+  function fx(x, y, w, color, id) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (w / 600).toFixed(4) + ')" fill="' + color + '">' + fxShapes(id + 'm') + '</g>';
   }
 
   function india(x, y, color) {
     return '<g transform="translate(' + x + ' ' + y + ')">' +
-      '<path d="M2 6 Q16 -2 30 6 T58 6" stroke="#ff9933" stroke-width="3" fill="none"/>' +
-      '<path d="M2 11 Q16 3 30 11 T58 11" stroke="#ffffff" stroke-width="2" fill="none"/>' +
-      '<path d="M2 16 Q16 8 30 16 T58 16" stroke="#138808" stroke-width="3" fill="none"/>' +
-      '<rect x="2" y="21" width="5" height="9" fill="#ff9933"/><rect x="2" y="30" width="5" height="8" fill="#138808"/>' +
-      '<text x="9" y="38" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="17" fill="' + color + '">NDIA</text></g>';
+      '<path d="M2 7 C14 0 24 0 34 5 S52 9 60 3" stroke="#ff9933" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M2 11.5 C14 4.5 24 4.5 34 9.5 S52 13.5 60 7.5" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M2 16 C14 9 24 9 34 14 S52 18 60 12" stroke="#138808" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<rect x="2" y="22" width="4.6" height="8" fill="#ff9933"/><rect x="2" y="30" width="4.6" height="8" fill="#138808"/>' +
+      '<text x="8.5" y="38" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="16.5" fill="' + color + '">NDIA</text></g>';
+  }
+
+  function sleeveText(transform, anchor) {
+    return '<text transform="' + transform + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + ' font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="12.5" fill="#f2f2f2" opacity=".9">' +
+      '<tspan x="0" dy="0">TEST</tspan><tspan x="0" dy="12.5">YOUR</tspan><tspan x="0" dy="12.5">GAME</tspan></text>';
   }
 
   // opts: { artwork, side: 'front'|'back', name, number, seed, title }
   window.FOOTX_jersey = function (opts) {
     var a = opts.artwork, id = 'j' + (uid++), side = opts.side || 'front';
-    var out = '<svg class="jersey-svg" viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(opts.title || 'FOOTX jersey') + '">' +
+    var s = '<svg class="jersey-svg" viewBox="0 0 400 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(opts.title || 'FOOTX jersey') + '">' +
       '<defs>' +
       '<clipPath id="' + id + 'c"><path d="' + BODY + '"/></clipPath>' +
-      '<pattern id="' + id + 'd" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2" fill="' + a.dots + '"/></pattern>' +
-      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>' +
+      '<pattern id="' + id + 'd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="' + a.dots + '"/></pattern>' +
+      '<filter id="' + id + 'n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0"/></filter>' +
+      '<filter id="' + id + 'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>' +
+      '<filter id="' + id + 's" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>' +
+      '<linearGradient id="' + id + 'h" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset=".78" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>' +
+      '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>' +
+      '<radialGradient id="' + id + 'r" cx=".5" cy=".3" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
       '</defs>' +
+      '<ellipse cx="200" cy="450" rx="150" ry="9" fill="#000" opacity=".4" filter="url(#' + id + 's)"/>' +
       '<g clip-path="url(#' + id + 'c)">' +
-      '<rect width="400" height="440" fill="' + a.base + '"/>' +
-      '<rect width="400" height="440" fill="url(#' + id + 'd)"/>' +
+      '<rect width="400" height="470" fill="' + a.base + '"/>' +
+      '<rect width="400" height="470" fill="url(#' + id + 'd)" opacity=".9"/>' +
       '<path d="' + camo(opts.seed || (side === 'front' ? 7 : 11)) + '" fill="' + a.camo + '"/>' +
-      '<rect width="400" height="440" fill="url(#' + id + 'g)"/>' +
-      '</g>' +
-      '<path d="' + BODY + '" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="2"/>' +
-      // ribbed cuffs
-      '<path d="M4 150 L62 172 L68 156 L10 134 Z" fill="' + a.trim + '"/>' +
-      '<path d="M396 150 L338 172 L332 156 L390 134 Z" fill="' + a.trim + '"/>';
+      '<path d="M3 148 L61 175 L67 158 L9 132 Z" fill="' + a.trim + '"/><path d="M397 148 L339 175 L333 158 L391 132 Z" fill="' + a.trim + '"/>' +
+      '<path d="M6 146 L63 172 M8 141 L65 167 M10 136 L66 162 M394 146 L337 172 M392 141 L335 167 M390 136 L334 162" stroke="#000" stroke-opacity=".14" stroke-width="1"/>';
 
     if (side === 'front') {
-      out += '<path d="M164 18 L200 70 L236 18 Q200 34 164 18 Z" fill="#f2f2f2"/>' +
-        '<path d="M150 18 L200 90 L250 18 L236 18 L200 70 L164 18 Z" fill="' + a.trim + '"/>' +
-        india(112, 118, a.logo) +
-        fx(246, 116, 0.36, a.logo) +
-        '<text x="268" y="166" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-style="italic" font-weight="700" font-size="10" letter-spacing="3" fill="' + a.logo + '">FOOTX</text>' +
-        '<text transform="translate(352 104) rotate(68)" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="13" fill="#ffffff" opacity=".92"><tspan x="0" dy="0">TEST</tspan><tspan x="0" dy="13">YOUR</tspan><tspan x="0" dy="13">GAME</tspan></text>';
+      s += india(112, 124, a.logo) +
+        fx(245, 124, 50, a.logo, id) +
+        '<text x="270" y="162" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-style="italic" font-weight="700" font-size="9" letter-spacing="3.2" fill="' + a.logo + '">FOOTX</text>' +
+        sleeveText('translate(350 98) rotate(66)');
     } else {
-      out += '<path d="M150 18 Q200 40 250 18 L250 28 Q200 52 150 28 Z" fill="' + a.trim + '"/>' +
-        '<text transform="translate(48 104) rotate(-68)" text-anchor="end" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="13" fill="#ffffff" opacity=".92"><tspan x="0" dy="0">TEST</tspan><tspan x="0" dy="13">YOUR</tspan><tspan x="0" dy="13">GAME</tspan></text>';
+      s += sleeveText('translate(50 98) rotate(-66)', 'end');
       var name = (opts.name || '').toUpperCase(), num = opts.number;
       if (name) {
-        var fit = name.length > 7 ? ' textLength="210" lengthAdjust="spacingAndGlyphs"' : '';
-        out += '<text x="200" y="128" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="46" letter-spacing="2" fill="' + a.nameColor + '"' + fit + '>' + esc(name) + '</text>';
+        var fit = name.length > 7 ? ' textLength="200" lengthAdjust="spacingAndGlyphs"' : '';
+        s += '<text x="200" y="134" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="42" letter-spacing="2" fill="' + a.nameColor + '"' + fit + '>' + esc(name) + '</text>';
       }
       if (num !== undefined && num !== null && num !== '') {
-        out += '<text x="200" y="300" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="170" fill="' + a.numberColor + '">' + esc(num) + '</text>';
+        s += '<text x="200" y="300" text-anchor="middle" font-family="Oswald, Impact, sans-serif" font-weight="700" font-size="160" fill="' + a.numberColor + '">' + esc(num) + '</text>';
       }
     }
-    return out + '</svg>';
+
+    s += '<rect width="400" height="470" filter="url(#' + id + 'n)" opacity=".22" style="mix-blend-mode:overlay"/>' +
+      '<path d="M94 37 C97 70 92 100 85 130 M306 37 C303 70 308 100 315 130" stroke="#000" stroke-opacity=".45" stroke-width="1.4" fill="none"/>' +
+      '<path d="M96 38 C99 70 94 100 87 130 M304 38 C301 70 306 100 313 130" stroke="#fff" stroke-opacity=".08" stroke-width="1" fill="none"/>' +
+      '<g filter="url(#' + id + 'b)" fill="none">' +
+      '<path d="M92 150 C130 200 150 260 140 340" stroke="#000" stroke-opacity=".32" stroke-width="16"/>' +
+      '<path d="M108 150 C146 200 166 260 156 340" stroke="#fff" stroke-opacity=".07" stroke-width="10"/>' +
+      '<path d="M308 150 C270 205 252 265 262 345" stroke="#000" stroke-opacity=".3" stroke-width="16"/>' +
+      '<path d="M292 150 C254 205 236 265 246 345" stroke="#fff" stroke-opacity=".06" stroke-width="10"/>' +
+      '<path d="M150 380 C160 405 170 420 175 440 M235 385 C230 405 228 425 230 442" stroke="#000" stroke-opacity=".3" stroke-width="10"/>' +
+      '<path d="M40 70 C60 100 62 130 64 165 M360 70 C340 100 338 130 336 165" stroke="#000" stroke-opacity=".28" stroke-width="12"/>' +
+      '</g>' +
+      '<rect width="400" height="470" fill="url(#' + id + 'h)"/>' +
+      '<rect width="400" height="470" fill="url(#' + id + 'v)"/>' +
+      '<rect width="400" height="470" fill="url(#' + id + 'r)"/>' +
+      '</g>';
+
+    if (side === 'front') {
+      s += '<path d="M152 26 Q200 42 248 26 L200 84 Z" fill="#1b1b1b"/>' +
+        '<path d="M156 27 Q200 40 244 27 Q200 34 156 27 Z" fill="' + a.trim + '" opacity=".6"/>' +
+        '<path d="M140 24 L200 100 L260 24 L247 22 L200 82 L153 22 Z" fill="' + a.trim + '"/>' +
+        '<path d="M140 24 L200 100 L260 24 L247 22 L200 82 L153 22 Z" fill="url(#' + id + 'h)" opacity=".6"/>' +
+        '<path d="M153 22 L200 82 L247 22" stroke="#000" stroke-opacity=".35" stroke-width="1" fill="none"/>';
+    } else {
+      s += '<path d="M150 25 Q200 33 250 25 Q200 30 150 25 Z" fill="#111"/>' +
+        '<path d="M140 24 C162 34 238 34 260 24 L262 33 C240 45 160 45 138 33 Z" fill="' + a.trim + '"/>' +
+        '<path d="M138 33 C160 45 240 45 262 33" stroke="#000" stroke-opacity=".3" stroke-width="1" fill="none"/>';
+    }
+    s += '<path d="' + BODY + '" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1"/>';
+    return s + '</svg>';
   };
 })();
