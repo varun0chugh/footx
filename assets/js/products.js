@@ -1,0 +1,64 @@
+// Product catalogue. Prices in INR, delivery included.
+// printed = with the buyer's name and number; plain = no name or number.
+// `artwork` drives the jersey illustration (see jersey.js).
+// `finalDesign: false` marks colourways that are placeholders until the real design arrives.
+window.FOOTX_PRODUCTS = [
+  {
+    id: 'elite',
+    name: 'Elite',
+    tagline: 'The original FOOTX camo.',
+    printed: 800,
+    plain: 700,
+    finalDesign: true,
+    artwork: { base: '#5d5d5d', dots: '#2b2b2b', camo: '#0c0c0c', trim: '#f5b301', nameColor: '#f5b301', numberColor: '#ffffff', logo: '#ffffff' },
+    photos: [
+      { src: 'assets/img/elite-back-photo.jpg', alt: 'Elite jersey back, printed with VARUN and number 1' },
+      { src: 'assets/img/elite-front-photo.jpg', alt: 'Elite jersey front with INDIA badge and FX crest' },
+      { src: 'assets/img/elite-crest-photo.jpg', alt: 'Close-up of the FX crest on the Elite jersey' },
+      { src: 'assets/img/elite-sleeve-photo.jpg', alt: 'Elite jersey sleeve with TEST YOUR GAME print and gold ribbed cuff' }
+    ],
+    details: ['Black and grey dotted camo print', 'Gold V-neck collar and ribbed cuffs', 'INDIA badge and FX crest on the chest', 'TEST YOUR GAME on the sleeve', 'Half sleeve, breathable mesh-knit fabric']
+  },
+  {
+    id: 'pro',
+    name: 'Pro',
+    tagline: 'Built for match day.',
+    printed: 1000,
+    plain: 900,
+    finalDesign: false,
+    artwork: { base: '#2a4a7a', dots: '#132544', camo: '#0a1529', trim: '#f5b301', nameColor: '#f5b301', numberColor: '#ffffff', logo: '#ffffff' },
+    photos: [],
+    details: ['Navy camo print', 'Gold V-neck collar and ribbed cuffs', 'INDIA badge and FX crest on the chest', 'TEST YOUR GAME on the sleeve', 'Half sleeve']
+  },
+  {
+    id: 'master',
+    name: 'Master',
+    tagline: 'The royal edition.',
+    printed: 1200,
+    plain: 1100,
+    finalDesign: false,
+    artwork: { base: '#3a3020', dots: '#1a150c', camo: '#070605', trim: '#d4af37', nameColor: '#d4af37', numberColor: '#f3e3b0', logo: '#d4af37' },
+    photos: [],
+    details: ['Black and bronze camo print', 'Royal gold collar and ribbed cuffs', 'Gold INDIA badge and FX crest', 'TEST YOUR GAME on the sleeve', 'Half sleeve']
+  },
+  {
+    id: 'goalkeeper',
+    name: 'Goalkeeper',
+    tagline: 'Stand out between the posts.',
+    printed: 1000,
+    plain: 900,
+    finalDesign: false,
+    artwork: { base: '#1f8a5a', dots: '#0f5236', camo: '#062a1b', trim: '#f5b301', nameColor: '#ffffff', numberColor: '#f5b301', logo: '#ffffff' },
+    photos: [],
+    details: ['Green camo print', 'Gold V-neck collar and ribbed cuffs', 'INDIA badge and FX crest on the chest', 'TEST YOUR GAME on the sleeve', 'Half sleeve']
+  }
+];
+
+window.FOOTX_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+
+// Personalisation limits (to confirm with the vendor).
+window.FOOTX_PRINT_RULES = { nameMax: 12, numberMax: 99 };
+
+window.FOOTX_findProduct = function (id) {
+  return window.FOOTX_PRODUCTS.find(function (p) { return p.id === id; });
+};
