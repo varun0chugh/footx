@@ -109,7 +109,7 @@
   /* ---------- Product page ---------- */
   function initProduct() {
     var root = $('#product'); if (!root) return;
-    var id = new URLSearchParams(location.search).get('id') || 'elite';
+    var id = new URLSearchParams(location.search).get('id') || location.hash.slice(1) || 'elite';
     var p = window.FOOTX_findProduct(id) || window.FOOTX_PRODUCTS[0];
     document.title = p.name + ' Jersey · FOOTX';
     var R = window.FOOTX_PRINT_RULES;
