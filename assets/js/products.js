@@ -1,10 +1,12 @@
 // Product catalogue. Prices in INR, delivery included.
 // printed = with the buyer's name and number; plain = no name or number.
+// `hero` is the transparent cut-out in the homepage line-up (1120 x 1316, any photo cut-out works).
 // `artwork` drives the jersey illustration (see jersey.js).
 // `finalDesign: false` marks colourways that are placeholders until the real design arrives.
 window.FOOTX_PRODUCTS = [
   {
     id: 'elite',
+    hero: 'assets/img/hero-elite.webp',
     name: 'Elite',
     tagline: 'The original FOOTX camo.',
     printed: 800,
@@ -21,6 +23,7 @@ window.FOOTX_PRODUCTS = [
   },
   {
     id: 'pro',
+    hero: 'assets/img/hero-pro.webp',
     name: 'Pro',
     tagline: 'Built for match day.',
     printed: 1000,
@@ -32,6 +35,7 @@ window.FOOTX_PRODUCTS = [
   },
   {
     id: 'master',
+    hero: 'assets/img/hero-master.webp',
     name: 'Master',
     tagline: 'The royal edition.',
     printed: 1200,
@@ -43,6 +47,7 @@ window.FOOTX_PRODUCTS = [
   },
   {
     id: 'goalkeeper',
+    hero: 'assets/img/hero-goalkeeper.webp',
     name: 'Goalkeeper',
     tagline: 'Stand out between the posts.',
     printed: 1000,

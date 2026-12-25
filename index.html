@@ -5,49 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FOOTX · Official jerseys</title>
 <meta name="description" content="Official FOOTX India jerseys: Elite, Pro, Master and Goalkeeper, personalised with your name and number.">
-<meta name="theme-color" content="#07070a">
+<meta name="theme-color" content="#08080a">
+<link rel="canonical" href="https://footx.in/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FOOTX India">
+<meta property="og:title" content="FOOTX · Official jerseys">
+<meta property="og:description" content="Official FOOTX India jerseys: Elite, Pro, Master and Goalkeeper, personalised with your name and number.">
+<meta property="og:url" content="https://footx.in/">
+<meta property="og:image" content="https://footx.in/assets/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script>(function(){var t=null;try{t=localStorage.getItem('footx-theme')}catch(e){}if(t===null){try{t=JSON.parse(window.name||'{}')['footx-theme']}catch(e){}}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Michroma&family=Oswald:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="home">
 <div id="site-header"></div>
 <main>
-<section class="hero">
-  <div class="container hero-grid">
-    <div class="hero-copy reveal">
-      <span class="label">FOOTX India · Collection 01</span>
-      <h1>The Elite<br>Collection</h1>
-      <div class="hero-cta"><a class="btn btn-primary" href="shop.html">Shop now</a><a class="btn btn-outline" href="product.html?id=elite">Personalise</a></div>
+<section class="runway" id="runway" aria-roledescription="carousel" aria-label="FOOTX jerseys">
+  <div class="rw-stage" id="rw-stage" tabindex="0" aria-label="Jersey line-up. Use the arrow keys or drag to see the next jersey.">
+    <div class="rw-floor" aria-hidden="true"></div>
+    <div class="rw-line" id="rw-line"></div>
+    <div class="rw-copy">
+      <span class="eyebrow">FOOTX India <i></i> Collection 01</span>
+      <h1 class="rw-title">Official<br>Jerseys</h1>
     </div>
-    <div class="hero-visual" id="hero-visual"><span class="hero-mark" data-fx></span></div>
+    <div class="rw-foot">
+      <div class="rw-index"><div class="rw-roll" id="rw-roll"></div><span class="rw-of">/ 04</span></div>
+      <div class="rw-meta"><div class="rw-name" id="rw-name">Elite</div><div class="rw-price" id="rw-price"></div></div>
+      <div class="rw-cta"><a class="btn btn-primary" id="rw-shop" href="product.html?id=elite">Personalise <span class="arr" aria-hidden="true">→</span></a>
+        <div class="rw-arrows"><button class="round" type="button" id="rw-prev" aria-label="Previous jersey">←</button><button class="round" type="button" id="rw-next" aria-label="Next jersey">→</button></div></div>
+    </div>
   </div>
+  <aside class="rw-rail" id="rw-rail" aria-label="All jerseys"></aside>
 </section>
 <section class="section">
   <div class="container">
-    <div class="section-head"><h2>Jerseys</h2><a class="text-link" href="shop.html">View all</a></div>
+    <div class="section-head"><div><span class="eyebrow">[ 01 ] The range</span><h2>Four kits</h2></div><a class="text-link" href="shop.html">View all</a></div>
     <div class="grid-products" id="product-grid"></div>
   </div>
 </section>
 <section class="section" style="padding-top:0">
   <div class="container">
-    <div class="section-head"><h2>In detail</h2></div>
+    <div class="section-head"><div><span class="eyebrow">[ 02 ] In detail</span><h2>The Elite</h2></div></div>
     <div class="photos">
       <figure class="tall reveal"><img src="assets/img/elite-back-photo.jpg" alt="Elite jersey back printed with VARUN and number 1" loading="lazy"></figure>
       <figure class="sq reveal"><img src="assets/img/elite-crest-photo.jpg" alt="FX crest on the Elite jersey" loading="lazy"></figure>
       <figure class="sq reveal"><img src="assets/img/elite-front-photo.jpg" alt="Elite jersey front" loading="lazy"></figure>
-      <figure class="wide reveal"><img src="assets/img/elite-sleeve-photo.jpg" alt="TEST YOUR GAME sleeve print and gold ribbed cuff" loading="lazy"></figure>
+      <figure class="wide reveal"><img src="assets/img/elite-sleeve-photo.jpg" alt="Sleeve print and gold ribbed cuff" loading="lazy"></figure>
     </div>
   </div>
 </section>
 <section class="section" style="padding-top:0">
   <div class="container band reveal">
-    <div><div class="big">20K+</div><p class="muted" style="margin-top:1rem">The FOOTX India community on YouTube.</p></div>
+    <div><span class="eyebrow">[ 03 ] Community</span><div class="big">20K<span>+</span></div><p class="muted">Football challenges, stud reviews and tournaments on YouTube.</p></div>
     <div class="socials">
-      <a class="btn btn-primary" data-social="youtube" href="#" target="_blank" rel="noopener">YouTube</a>
+      <a class="btn btn-primary" data-social="youtube" href="#" target="_blank" rel="noopener">YouTube <span class="arr" aria-hidden="true">↗</span></a>
       <a class="btn btn-outline" data-social="instagram" href="#" target="_blank" rel="noopener">Instagram</a>
       <a class="btn btn-outline" data-social="moj" href="#" target="_blank" rel="noopener">Moj</a>
     </div>

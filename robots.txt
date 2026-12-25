@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://footx.in/sitemap.xml

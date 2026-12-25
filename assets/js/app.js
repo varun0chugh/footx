@@ -138,14 +138,127 @@
     });
   }
 
-  /* ---------- Hero ---------- */
-  function initHero() {
-    var v = $('#hero-visual'); if (!v) return;
-    var p = window.FOOTX_PRODUCTS[0];
-    v.insertAdjacentHTML('beforeend', j3d(p, { name: 'FOOTX', number: '7' }) + '<p class="hint">Tap to see the back</p>');
-    var j = $('.j3d', v);
-    j.addEventListener('click', function () { j.classList.toggle('is-back'); });
-    tilt(v);
+  /* ---------- Homepage runway ----------
+     One number drives everything: `p` is the current jersey position as a float.
+     Each jersey's depth is d = wrap(i - p, 4), read from a table and interpolated,
+     so the line walks forward when you drag, scroll sideways or press the arrow keys. */
+  function initRunway() {
+    var root = $('#runway'); if (!root) return;
+    var stage = $('#rw-stage'), line = $('#rw-line'), rail = $('#rw-rail');
+    var P = window.FOOTX_PRODUCTS, N = P.length;
+    var KD = [-1, 0, 1, 2, 3];
+    var K = {
+      x: [1.22, .68, .385, .21, .11],   // centre, fraction of stage width
+      f: [1.08, .86, .775, .72, .69],   // bottom edge, fraction of stage height
+      h: [.95, .7, .47, .32, .24],      // jersey height, fraction of stage height
+      b: [0, 0, 1.5, 4, 8],             // blur px on screen
+      o: [0, 1, 1, .8, 0]
+    };
+    function at(arr, d) {
+      for (var i = 0; i < KD.length - 1; i++) if (d <= KD[i + 1]) { var t = (d - KD[i]) / (KD[i + 1] - KD[i]); return arr[i] + (arr[i + 1] - arr[i]) * t; }
+      return arr[arr.length - 1];
+    }
+    function wrap(v, n) { return ((v + 1) % n + n) % n - 1; }
+
+    line.innerHTML = P.map(function (p, i) {
+      return '<div class="rw-m" data-i="' + i + '"><img src="' + p.hero + '" alt="' + p.name + ' jersey, front" width="1120" height="1316" draggable="false"></div>';
+    }).join('');
+    var ms = $all('.rw-m', line);
+    if (rail) rail.innerHTML = P.map(function (p, i) {
+      return '<button class="rw-item" type="button" data-i="' + i + '">' + window.FOOTX_jersey({ artwork: p.artwork, side: 'back', name: 'FOOTX', number: String(i + 7) }) +
+        '<span><b>' + p.name + '</b><small>From ' + inr(p.plain) + '</small>' + (p.finalDesign ? '' : '<small class="pv">Preview design</small>') + '</span></button>';
+    }).join('');
+    var roll = $('#rw-roll');
+    roll.innerHTML = '<div class="rw-roll-track">' + P.concat([P[0]]).map(function (_, i) { return '<div>' + ('0' + ((i % N) + 1)).slice(-2) + '</div>'; }).join('') + '</div>';
+    var track = $('.rw-roll-track', roll);
+
+    var W = 0, H = 0, BASE = 1.1, w0 = 0, h0 = 0;
+    function measure() {
+      W = stage.clientWidth; H = stage.clientHeight;
+      var phone = W < 700;
+      K.x = phone ? [1.6, .5, .2, .1, .05] : [1.22, .68, .385, .21, .11];
+      K.h = phone ? [.66, .46, .34, .24, .18] : [.95, .7, .47, .32, .24];
+      K.f = phone ? [.92, .7, .61, .56, .53] : [1.08, .86, .775, .72, .69];
+      h0 = H * BASE; w0 = h0 * 400 / 470;
+      ms.forEach(function (m) { m.style.width = w0 + 'px'; m.style.height = h0 + 'px'; });
+      last = null; paint();
+    }
+    var p = 0, target = 0, last = null, active = -1;
+    function paint() {
+      if (p === last) return; last = p;
+      ms.forEach(function (m, i) {
+        var d = wrap(i - p, N);
+        var s = at(K.h, d) * H / h0;
+        var x = at(K.x, d) * W - w0 * s / 2, y = at(K.f, d) * H - h0 * s;
+        m.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
+        var bl = Math.round(at(K.b, d) / s * 2) / 2; // half-pixel steps, so the blur is not redrawn every frame
+        m.style.filter = bl > 0.15 ? 'blur(' + bl.toFixed(2) + 'px)' : 'none';
+        m.style.opacity = at(K.o, d).toFixed(3);
+        m.style.zIndex = String(100 - Math.round(d * 10));
+      });
+      var frac = ((p % N) + N) % N;
+      track.style.transform = 'translateY(' + (-frac * (track.children[0].offsetHeight || 0)) + 'px)';
+      var a = Math.round(frac) % N;
+      if (a !== active) {
+        active = a; var pr = P[a];
+        $('#rw-name').textContent = pr.name;
+        $('#rw-price').textContent = inr(pr.printed) + ' printed · ' + inr(pr.plain) + ' plain';
+        $('#rw-shop').href = 'product.html?id=' + pr.id;
+        if (rail) $all('.rw-item', rail).forEach(function (b) { b.setAttribute('aria-current', String(Number(b.dataset.i) === a)); });
+      }
+    }
+    var raf = 0, t0 = 0;
+    function tick(t) {
+      var dt = Math.min(50, t - (t0 || t)); t0 = t;
+      if (calm) p = target; else p += (target - p) * (1 - Math.exp(-dt * .0072));
+      if (Math.abs(target - p) < .0004) p = target;
+      paint();
+      if (p !== target || dragging) raf = requestAnimationFrame(tick); else { raf = 0; t0 = 0; }
+    }
+    function go(t) { target = t; if (!raf) raf = requestAnimationFrame(tick); }
+    function jump(i) { // shortest way round to jersey i
+      var cur = Math.round(target), diff = ((i - cur) % N + N) % N; if (diff > N / 2) diff -= N; go(cur + diff);
+    }
+
+    var dragging = false, sx = 0, sy = 0, st = 0, moved = 0, wt = 0;
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('a,button')) return;
+      dragging = true; sx = e.clientX; sy = e.clientY; st = target; moved = 0; stage.classList.add('dragging');
+      try { stage.setPointerCapture(e.pointerId); } catch (x) {}
+      go(target);
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx), Math.abs(e.clientY - sy));
+      go(st - dx / Math.max(150, W * .3));
+    });
+    function up(e) {
+      if (!dragging) return; dragging = false; stage.classList.remove('dragging');
+      if (moved < 6) {
+        var m = document.elementsFromPoint(e.clientX, e.clientY).map(function (el) { return el.closest && el.closest('.rw-m'); }).filter(Boolean)[0];
+        if (m) { var i = Number(m.dataset.i); if (i === active) location.href = 'product.html?id=' + P[i].id; else jump(i); return; }
+      }
+      go(Math.round(target));
+    }
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    stage.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical scroll stays with the page
+      e.preventDefault(); go(target + Math.max(-120, Math.min(120, e.deltaX)) / 420);
+      clearTimeout(wt); wt = setTimeout(function () { go(Math.round(target)); }, 150);
+    }, { passive: false });
+    stage.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(target) + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.round(target) - 1); }
+      if (e.key === 'Enter' && e.target === stage) location.href = 'product.html?id=' + P[active].id;
+    });
+    $('#rw-next').addEventListener('click', function () { go(Math.round(target) + 1); });
+    $('#rw-prev').addEventListener('click', function () { go(Math.round(target) - 1); });
+    if (rail) rail.addEventListener('click', function (e) { var b = e.target.closest('.rw-item'); if (b) jump(Number(b.dataset.i)); });
+
+    window.addEventListener('resize', measure);
+    measure();
+    if (!calm) { p = -.9; go(0); } // the line walks in on load
   }
 
   /* ---------- Product page ---------- */
@@ -313,7 +426,7 @@
     $all('[data-email]').forEach(function (a) { a.href = 'mailto:' + CONFIG.email; a.textContent = CONFIG.email; });
     $all('[data-social]').forEach(function (a) { a.href = CONFIG[a.dataset.social]; });
     $all('[data-fx]').forEach(function (el) { el.outerHTML = window.FOOTX_fx(el.className); });
-    initHero();
+    initRunway();
     renderGrid($('#product-grid'));
     initProduct();
     initCart();
