@@ -18,6 +18,7 @@
 
   function $(s, el) { return (el || document).querySelector(s); }
   function $all(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function url(p) { return p.id + '-jersey.html'; }
   function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -62,8 +63,8 @@
   function j3d(p, back, extra) {
     back = back || {};
     return '<div class="j3d' + (extra || '') + '"><div class="j3d-tilt"><div class="j3d-flip">' +
-      '<div class="j3d-face front">' + window.FOOTX_jersey({ artwork: p.artwork, side: 'front', title: p.name + ' jersey, front' }) + '</div>' +
-      '<div class="j3d-face back">' + window.FOOTX_jersey({ artwork: p.artwork, side: 'back', name: back.name, number: back.number, title: p.name + ' jersey, back' }) + '</div>' +
+      '<div class="j3d-face front">' + window.FOOTX_view(p, { side: 'front', title: p.name + ' jersey, front' }) + '</div>' +
+      '<div class="j3d-face back">' + window.FOOTX_view(p, { side: 'back', name: back.name, number: back.number, title: p.name + ' jersey, back' }) + '</div>' +
       '</div></div></div>';
   }
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,7 +99,7 @@
       '<div class="footer-grid">' +
       '<div><a class="brand" href="index.html">' + window.FOOTX_fx('brand-mark') + '<span class="brand-word">FOOTX</span></a>' +
       '<p class="muted" style="margin-top:1.1rem;font-size:.9rem;max-width:20rem">Official jerseys of FOOTX India.</p></div>' +
-      '<div><h4>Shop</h4><ul>' + window.FOOTX_PRODUCTS.map(function (p) { return '<li><a href="product.html?id=' + p.id + '">' + p.name + '</a></li>'; }).join('') + '</ul></div>' +
+      '<div><h4>Shop</h4><ul>' + window.FOOTX_PRODUCTS.map(function (p) { return '<li><a href="' + url(p) + '">' + p.name + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h4>Help</h4><ul><li><a href="shipping.html">Shipping</a></li><li><a href="exchange.html">Exchanges</a></li><li><a href="size-guide.html">Size guide</a></li><li><a href="contact.html">Contact</a></li></ul></div>' +
       '<div><h4>Follow</h4><ul><li><a href="' + CONFIG.youtube + '" target="_blank" rel="noopener">YouTube</a></li><li><a href="' + CONFIG.instagram + '" target="_blank" rel="noopener">Instagram</a></li><li><a href="' + CONFIG.moj + '" target="_blank" rel="noopener">Moj</a></li></ul></div>' +
       '</div>' +
@@ -126,7 +127,7 @@
   function renderGrid(el) {
     if (!el) return;
     el.innerHTML = window.FOOTX_PRODUCTS.map(function (p) {
-      return '<a class="card reveal" href="product.html?id=' + p.id + '">' +
+      return '<a class="card reveal" href="' + url(p) + '">' +
         '<div class="card-media">' + (p.finalDesign ? '' : '<span class="tag">Preview</span>') + j3d(p, { name: 'FOOTX', number: '10' }) + '</div>' +
         '<div class="card-body"><div><h3>' + p.name + '</h3><p>' + p.tagline + '</p></div><div class="price">From ' + inr(p.plain) + '</div></div></a>';
     }).join('');
@@ -165,7 +166,7 @@
     }).join('');
     var ms = $all('.rw-m', line);
     if (rail) rail.innerHTML = P.map(function (p, i) {
-      return '<button class="rw-item" type="button" data-i="' + i + '">' + window.FOOTX_jersey({ artwork: p.artwork, side: 'back', name: 'FOOTX', number: String(i + 7) }) +
+      return '<button class="rw-item" type="button" data-i="' + i + '">' + window.FOOTX_view(p, { side: 'back', name: 'FOOTX', number: String(i + 7) }) +
         '<span><b>' + p.name + '</b><small>From ' + inr(p.plain) + '</small>' + (p.finalDesign ? '' : '<small class="pv">Preview design</small>') + '</span></button>';
     }).join('');
     var roll = $('#rw-roll');
@@ -203,7 +204,7 @@
         active = a; var pr = P[a];
         $('#rw-name').textContent = pr.name;
         $('#rw-price').textContent = inr(pr.printed) + ' printed · ' + inr(pr.plain) + ' plain';
-        $('#rw-shop').href = 'product.html?id=' + pr.id;
+        $('#rw-shop').href = url(pr);
         if (rail) $all('.rw-item', rail).forEach(function (b) { b.setAttribute('aria-current', String(Number(b.dataset.i) === a)); });
       }
     }
@@ -236,7 +237,7 @@
       if (!dragging) return; dragging = false; stage.classList.remove('dragging');
       if (moved < 6) {
         var m = document.elementsFromPoint(e.clientX, e.clientY).map(function (el) { return el.closest && el.closest('.rw-m'); }).filter(Boolean)[0];
-        if (m) { var i = Number(m.dataset.i); if (i === active) location.href = 'product.html?id=' + P[i].id; else jump(i); return; }
+        if (m) { var i = Number(m.dataset.i); if (i === active) location.href = url(P[i]); else jump(i); return; }
       }
       go(Math.round(target));
     }
@@ -250,7 +251,7 @@
     stage.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(target) + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.round(target) - 1); }
-      if (e.key === 'Enter' && e.target === stage) location.href = 'product.html?id=' + P[active].id;
+      if (e.key === 'Enter' && e.target === stage) location.href = url(P[active]);
     });
     $('#rw-next').addEventListener('click', function () { go(Math.round(target) + 1); });
     $('#rw-prev').addEventListener('click', function () { go(Math.round(target) - 1); });
@@ -264,17 +265,16 @@
   /* ---------- Product page ---------- */
   function initProduct() {
     var root = $('#product'); if (!root) return;
-    var id = new URLSearchParams(location.search).get('id') || location.hash.slice(1) || 'elite';
-    var p = window.FOOTX_findProduct(id) || window.FOOTX_PRODUCTS[0];
-    document.title = p.name + ' Jersey · FOOTX';
+    var p = window.FOOTX_findProduct(root.dataset.id) || window.FOOTX_PRODUCTS[0];
     var R = window.FOOTX_PRINT_RULES;
+    var photos = (p.render ? [{ src: p.render.side, alt: p.name + ' jersey, side view', cut: true }] : []).concat(p.photos);
     var state = { size: null, printed: true, name: '', number: '', qty: 1, photo: -1, back: true };
 
     root.innerHTML =
       '<div class="stage"><div class="stage-main" id="stage">' + j3d(p, {}, ' is-back') +
       '<div class="stage-switch" id="switch"><button type="button" data-side="front" aria-pressed="false">Front</button><button type="button" data-side="back" aria-pressed="true">Back</button></div></div>' +
-      (p.photos.length ? '<div class="thumbs" id="thumbs"><button class="thumb" type="button" data-photo="-1" aria-pressed="true" aria-label="Jersey view">' + window.FOOTX_jersey({ artwork: p.artwork, side: 'front' }) + '</button>' +
-        p.photos.map(function (ph, i) { return '<button class="thumb" type="button" data-photo="' + i + '" aria-pressed="false" aria-label="' + esc(ph.alt) + '"><img src="' + ph.src + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') +
+      (photos.length ? '<div class="thumbs" id="thumbs"><button class="thumb" type="button" data-photo="-1" aria-pressed="true" aria-label="Jersey view">' + window.FOOTX_view(p, { side: 'front' }) + '</button>' +
+        photos.map(function (ph, i) { return '<button class="thumb" type="button" data-photo="' + i + '" aria-pressed="false" aria-label="' + esc(ph.alt) + '"><img' + (ph.cut ? ' class="cut"' : '') + ' src="' + ph.src + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') +
       (p.finalDesign ? '' : '<p class="note">Preview of the ' + p.name + ' colourway. Final design coming soon.</p>') +
       '</div>' +
       '<div class="buy"><span class="label">FOOTX India</span><h1>' + p.name + ' Jersey</h1>' +
@@ -310,12 +310,14 @@
       if (i < 0) { if (img) img.remove(); $('#switch').hidden = false; }
       else {
         if (!img) { img = document.createElement('img'); img.className = 'stage-photo'; stage.appendChild(img); }
-        img.src = p.photos[i].src; img.alt = p.photos[i].alt; $('#switch').hidden = true;
+        img.src = photos[i].src; img.alt = photos[i].alt; img.classList.toggle('cut', !!photos[i].cut); $('#switch').hidden = true;
       }
       $all('#thumbs .thumb').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.photo) === i)); });
     }
     function drawBack() {
-      $('.j3d-face.back', stage).innerHTML = window.FOOTX_jersey({ artwork: p.artwork, side: 'back', name: state.printed ? (state.name || 'YOUR NAME') : '', number: state.printed ? (state.number === '' ? '10' : state.number) : '', title: p.name + ' jersey, back' });
+      var face = $('.j3d-face.back', stage);
+      face.innerHTML = window.FOOTX_view(p, { side: 'back', name: state.printed ? (state.name || 'YOUR NAME') : '', number: state.printed ? (state.number === '' ? '10' : state.number) : '', title: p.name + ' jersey, back' });
+      window.FOOTX_fit(face);
     }
     function drawPrice() { $('#price').textContent = inr((state.printed ? p.printed : p.plain) * state.qty); }
 
@@ -371,7 +373,7 @@
       root.innerHTML = '<div class="cart-layout"><div>' +
         items.map(function (i, idx) {
           var p = window.FOOTX_findProduct(i.id); if (!p) return '';
-          return '<div class="cart-item"><div class="thumbbox">' + window.FOOTX_jersey({ artwork: p.artwork, side: i.printed ? 'back' : 'front', name: i.name, number: i.number, title: p.name + ' jersey' }) + '</div>' +
+          return '<div class="cart-item"><div class="thumbbox">' + window.FOOTX_view(p, { side: i.printed ? 'back' : 'front', name: i.name, number: i.number, title: p.name + ' jersey' }) + '</div>' +
             '<div><h3>' + p.name + ' Jersey</h3><div class="meta">Size ' + i.size + '</div><div class="meta">' + (i.printed ? esc(i.name) + ' · ' + esc(i.number) : 'Plain') + '</div>' +
             '<div class="meta">Qty ' + i.qty + '</div><button class="link-btn" type="button" data-remove="' + idx + '">Remove</button></div>' +
             '<div class="price">' + inr(Cart.unitPrice(i) * i.qty) + '</div></div>';
@@ -397,6 +399,7 @@
         '<p class="note">Prepaid: UPI, cards, netbanking.</p>' +
         '</aside></div>';
 
+      window.FOOTX_fit(root);
       $all('[data-remove]').forEach(function (b) {
         b.addEventListener('click', function () { var it = Cart.read(); it.splice(Number(b.dataset.remove), 1); Cart.write(it); render(); });
       });
@@ -431,6 +434,7 @@
     initProduct();
     initCart();
     updateCount();
+    window.FOOTX_fit();
     reveal();
   });
 })();

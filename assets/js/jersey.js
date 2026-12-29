@@ -148,4 +148,37 @@
     s += '<path d="' + BODY + '" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1"/>';
     return s + '</svg>';
   };
+
+  // One jersey view. Uses the realistic render when the product has one, else the drawing.
+  // opts: side 'front' | 'side' | 'back', name, number, title
+  window.FOOTX_view = function (p, opts) {
+    var r = p.render, title = esc(opts.title || p.name + ' jersey');
+    if (!r) return window.FOOTX_jersey({ artwork: p.artwork, side: opts.side === 'back' ? 'back' : 'front', name: opts.name, number: opts.number, title: opts.title });
+    if (opts.side !== 'back') return '<img class="jersey-svg jersey-img" src="' + r[opts.side || 'front'] + '" width="1416" height="1724" alt="' + title + '" draggable="false">';
+    var id = 'v' + (uid++), name = (opts.name || '').toUpperCase(), num = opts.number;
+    var hasNum = num !== undefined && num !== null && num !== '', text = '';
+    // Sizes match the sample print: letters 207 high, number 464 high, long names squeezed to the shoulders.
+    if (name) text += '<text x="708" y="401" font-size="' + PRINT.name + '" fill="' + r.nameColor + '" data-max="660" data-stretch="1.16">' + esc(name) + '</text>';
+    if (hasNum) text += '<text x="708" y="967" font-size="' + PRINT.number + '" fill="' + r.numberColor + '" data-max="560" data-stretch="1.18">' + esc(num) + '</text>';
+    return '<svg class="jersey-svg jersey-print" viewBox="0 0 1416 1724" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + title + '">' +
+      '<image href="' + r.back + '" width="1416" height="1724"/>' +
+      (text ? '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="1416" height="1724"><g class="print-text" fill="#fff">' + text.replace(/ fill="[^"]*"/g, ' fill="#fff"') + '</g></mask></defs>' +
+        '<g style="isolation:isolate"><g class="print-text">' + text + '</g>' +
+        '<image href="' + r.shade + '" width="1416" height="1724" mask="url(#' + id + ')" style="mix-blend-mode:multiply"/></g>' : '') +
+      '</svg>';
+  };
+  var PRINT = { name: 230, number: 538 };
+
+  // Match the print's width and squeeze long names so they stay between the shoulders. Runs after the SVG is in the page and the font is ready.
+  window.FOOTX_fit = function (root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('.print-text text'), function (t) {
+      t.removeAttribute('transform');
+      var w = 0; try { w = t.getComputedTextLength(); } catch (e) {}
+      var max = Number(t.getAttribute('data-max'));
+      var k = Number(t.getAttribute('data-stretch')); // the print is wider than the plain font
+      if (w) k = Math.min(k, max / w);
+      t.setAttribute('transform', 'translate(708 0) scale(' + k.toFixed(4) + ' 1) translate(-708 0)');
+    });
+  };
+  if (document.fonts && document.fonts.load) document.fonts.load('100px Anton').then(function () { window.FOOTX_fit(); }, function () {});
 })();
