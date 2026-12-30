@@ -59,13 +59,24 @@ def text_page(fn,title,eyebrow,h1,body,desc):
 </section>
 ''')
 
-page('index.html','FOOTX India | Custom football jerseys with your name and number','Official football jerseys from FOOTX India, the football YouTube channel. Add your name and number. Free delivery across India in 6 to 8 days.','home','''<section class="runway" id="runway" aria-roledescription="carousel" aria-label="FOOTX jerseys">
+page('index.html','FOOTX India | Custom football jerseys with your name and number','Official football jerseys from FOOTX India, the football YouTube channel. Add your name and number. Free delivery across India in 6 to 8 days.','home','''<section class="owner" aria-label="The FOOTX owner on the pitch in the Elite jersey">
+  <div class="ow-photo" role="img" aria-label="The owner of FOOTX standing on a football pitch in the black and gold Elite jersey"></div>
+  <div class="ow-word" aria-hidden="true">FOOTX</div>
+  <div class="ow-cut" aria-hidden="true"></div>
+  <div class="ow-shade" aria-hidden="true"></div>
+  <div class="ow-copy">
+    <span class="eyebrow">FOOTX India <i></i> Collection 01</span>
+    <h1>Official<br>Jerseys</h1>
+    <div class="ow-cta"><a class="btn btn-primary" href="elite-jersey.html">Personalise <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-outline" href="shop.html">Shop all</a></div>
+  </div>
+</section>
+<section class="runway" id="runway" aria-roledescription="carousel" aria-label="FOOTX jerseys">
   <div class="rw-stage" id="rw-stage" tabindex="0" aria-label="Jersey line-up. Use the arrow keys or drag to see the next jersey.">
     <div class="rw-floor" aria-hidden="true"></div>
     <div class="rw-line" id="rw-line"></div>
     <div class="rw-copy">
-      <span class="eyebrow">FOOTX India <i></i> Collection 01</span>
-      <h1 class="rw-title">Official<br>Jerseys</h1>
+      <span class="eyebrow">[ 01 ] The range</span>
+      <h2 class="rw-title">Four<br>kits</h2>
     </div>
     <div class="rw-foot">
       <div class="rw-index"><div class="rw-roll" id="rw-roll"></div><span class="rw-of">/ 04</span></div>
@@ -78,18 +89,12 @@ page('index.html','FOOTX India | Custom football jerseys with your name and numb
 </section>
 <section class="section">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">[ 01 ] The range</span><h2>Four kits</h2></div><a class="text-link" href="shop.html">View all</a></div>
-    <div class="grid-products" id="product-grid"></div>
-  </div>
-</section>
-<section class="section" style="padding-top:0">
-  <div class="container">
-    <div class="section-head"><div><span class="eyebrow">[ 02 ] In detail</span><h2>The Elite</h2></div></div>
+    <div class="section-head"><div><span class="eyebrow">[ 02 ] On the pitch</span><h2>The Elite</h2></div><a class="text-link" href="elite-jersey.html">View jersey</a></div>
     <div class="photos">
-      <figure class="tall reveal"><img src="assets/img/elite-back-photo.jpg" alt="Elite jersey back printed with VARUN and number 1" loading="lazy"></figure>
-      <figure class="sq reveal"><img src="assets/img/elite-crest-photo.jpg" alt="FX crest on the Elite jersey" loading="lazy"></figure>
-      <figure class="sq reveal"><img src="assets/img/elite-front-photo.jpg" alt="Elite jersey front" loading="lazy"></figure>
-      <figure class="wide reveal"><img src="assets/img/elite-sleeve-photo.jpg" alt="Sleeve print and gold ribbed cuff" loading="lazy"></figure>
+      <figure class="tall reveal"><img class="for-dark" src="assets/img/pitch-back-dark.webp" alt="Back of the Elite jersey on the pitch, printed with ELITE and number 10" loading="lazy"><img class="for-light" src="assets/img/pitch-back-light.webp" alt="Back of the Elite jersey on the pitch, printed with ELITE and number 10" loading="lazy"></figure>
+      <figure class="sq reveal"><img class="for-dark" src="assets/img/pitch-smile-dark.webp" alt="The FOOTX owner smiling in the Elite jersey" loading="lazy"><img class="for-light" src="assets/img/pitch-smile-light.webp" alt="The FOOTX owner smiling in the Elite jersey" loading="lazy"></figure>
+      <figure class="sq reveal"><img class="for-dark" src="assets/img/pitch-front-dark.webp" alt="The FOOTX owner pointing to the FX crest on the Elite jersey" loading="lazy"><img class="for-light" src="assets/img/pitch-front-light.webp" alt="The FOOTX owner pointing to the FX crest on the Elite jersey" loading="lazy"></figure>
+      <figure class="wide reveal"><img class="for-dark" src="assets/img/pitch-laugh-dark.webp" alt="The FOOTX owner laughing on the pitch in the Elite jersey" loading="lazy"><img class="for-light" src="assets/img/pitch-laugh-light.webp" alt="The FOOTX owner laughing on the pitch in the Elite jersey" loading="lazy"></figure>
     </div>
   </div>
 </section>
