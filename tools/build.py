@@ -5,6 +5,10 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE='https://footx.in/'
 PRODUCTS=json.loads(subprocess.check_output(['node','-e',"globalThis.window={};require(process.argv[1]);console.log(JSON.stringify(window.FOOTX_PRODUCTS))",os.path.join(ROOT,'assets/js/products.js')]))
 LIVE='paymentsLive: true' in open(os.path.join(ROOT,'assets/js/app.js')).read()
+# Business details for the Contact page. A row appears once its value is filled in; Cashfree needs all three.
+OWNER={'name':None,'phone':None,'address':None}
+# Vendor's measurements in inches, e.g. {'S':(38,27), ...}. The size table appears once all five sizes are in.
+SIZE_CHART={}
 SOCIAL=['https://www.youtube.com/@footxindia-f4q','https://www.instagram.com/footxindia07','https://mojapp.in/@footxindian07']
 def ld(*items):
     return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':list(items)},ensure_ascii=False)+'</script>\n'
@@ -29,7 +33,7 @@ HEAD='''<!DOCTYPE html>
 <script>(function(){{var t=null;try{{t=localStorage.getItem('footx-theme')}}catch(e){{}}if(t===null){{try{{t=JSON.parse(window.name||'{{}}')['footx-theme']}}catch(e){{}}}}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Anton&family=Michroma&family=Oswald:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Anton&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 {extra}</head>
 <body data-page="{page}">
@@ -75,18 +79,14 @@ page('index.html','FOOTX India | Custom football jerseys with your name and numb
   </div>
 </section>
 
-<section class="section">
+<section class="section launches" id="upcoming">
   <div class="container">
-    <div class="section-head reveal"><h2>The Elite</h2><p>Black and grey camo with a gold V-neck, the INDIA badge and the FX crest.</p><a class="text-link" href="elite-jersey.html">View jersey</a></div>
-    <div class="trio">
-      <figure class="reveal"><img src="assets/img/pitch-smile.webp" alt="The FOOTX owner smiling with arms crossed in the Elite jersey" width="1000" height="1333" loading="lazy"></figure>
-      <figure class="reveal"><img src="assets/img/pitch-front.webp" alt="The FOOTX owner pointing to the FX crest on the Elite jersey" width="900" height="1200" loading="lazy"></figure>
-      <figure class="reveal"><img src="assets/img/pitch-look.webp" alt="The FOOTX owner looking up in the Elite jersey" width="900" height="1200" loading="lazy"></figure>
-    </div>
-    <div class="details">
-      <figure class="reveal"><div><img src="assets/img/detail-crest.webp" alt="Close-up of the FX crest" width="846" height="1054" loading="lazy"></div><figcaption><b>FX crest</b><span>On the chest</span></figcaption></figure>
-      <figure class="reveal"><div><img src="assets/img/detail-india.webp" alt="Close-up of the INDIA badge" width="846" height="1054" loading="lazy"></div><figcaption><b>INDIA badge</b><span>In the tricolour</span></figcaption></figure>
-      <figure class="reveal"><div><img src="assets/img/detail-cuff.webp" alt="Close-up of the gold ribbed cuff" width="706" height="880" loading="lazy"></div><figcaption><b>Gold cuffs</b><span>Ribbed, to match the collar</span></figcaption></figure>
+    <div class="section-head reveal"><h2>Upcoming launches</h2><p>What we are making next.</p><a class="text-link" data-social="instagram" href="#" target="_blank" rel="noopener">Follow on Instagram</a></div>
+    <div class="launch-grid">
+      <article class="launch reveal"><div class="launch-stage"><img class="l-back" src="assets/img/next-megafx-back.webp" alt="Mega FX jersey, back" width="900" height="1008" loading="lazy"><img class="l-front" src="assets/img/next-megafx-front.webp" alt="Mega FX jersey, front, with an oversized FX crest outlined in gold" width="900" height="1008" loading="lazy"></div>
+        <div class="launch-copy"><div><h3>Mega FX</h3><p>Graphite jersey with an oversized FX crest in metallic gold.</p></div><span class="chip">Coming soon</span></div></article>
+      <article class="launch reveal"><div class="launch-stage"><img class="l-back" src="assets/img/next-contour-back.webp" alt="Contour hoodie, back, with the FOOTX name" width="900" height="1061" loading="lazy"><img class="l-front" src="assets/img/next-contour-front.webp" alt="Contour hoodie, front, with gold contour lines and the FX crest" width="900" height="1061" loading="lazy"></div>
+        <div class="launch-copy"><div><h3>Contour hoodie</h3><p>Black hoodie with silver map lines and a metallic gold ridge.</p></div><span class="chip">Coming soon</span></div></article>
     </div>
   </div>
 </section>
@@ -95,8 +95,9 @@ page('index.html','FOOTX India | Custom football jerseys with your name and numb
   <form class="container maker" id="maker" autocomplete="off">
     <div class="mk-stage"><div id="mk-view"></div></div>
     <div class="mk-copy">
-      <h2>Your name on the Elite</h2>
-      <p class="muted">Type a name and number to see them on the jersey.</p>
+      <h2>Your name on the back</h2>
+      <p class="muted">Pick a jersey, then type a name and number to see them on it.</p>
+      <div class="options mk-pick" id="mk-pick" role="group" aria-label="Jersey"></div>
       <div class="mk-fields">
         <label>Name<input class="input" id="mk-name" maxlength="12" placeholder="ELITE" autocapitalize="characters" spellcheck="false"></label>
         <label>Number<input class="input" id="mk-number" maxlength="2" inputmode="numeric" placeholder="10"></label>
@@ -112,7 +113,7 @@ page('index.html','FOOTX India | Custom football jerseys with your name and numb
     <div class="rw-line" id="rw-line"></div>
     <div class="rw-copy"><h2 class="rw-title">The<br>range</h2></div>
     <div class="rw-foot">
-      <div class="rw-index"><div class="rw-roll" id="rw-roll"></div><span class="rw-of">/ 04</span></div>
+      <div class="rw-index"><div class="rw-roll" id="rw-roll"></div><span class="rw-of"></span></div>
       <div class="rw-meta"><div class="rw-name" id="rw-name">Elite</div><div class="rw-price" id="rw-price"></div></div>
       <div class="rw-cta"><a class="btn btn-primary" id="rw-shop" href="elite-jersey.html"><span>Personalise</span></a>
         <div class="rw-arrows"><button class="round" type="button" id="rw-prev" aria-label="Previous jersey">←</button><button class="round" type="button" id="rw-next" aria-label="Next jersey">→</button></div></div>
@@ -134,7 +135,7 @@ page('index.html','FOOTX India | Custom football jerseys with your name and numb
 ''',ld({'@type':'Organization','@id':SITE+'#org','name':'FOOTX India','alternateName':['FOOTX','FootX'],'url':SITE,'logo':SITE+'assets/img/logo.svg','email':'footxindia26@gmail.com','sameAs':SOCIAL},
   {'@type':'WebSite','@id':SITE+'#site','name':'FOOTX India','alternateName':'FOOTX','url':SITE,'publisher':{'@id':SITE+'#org'}}))
 
-page('shop.html','Shop custom football jerseys | FOOTX India','Football jerseys from FOOTX India: Elite, Pro, Master and Goalkeeper. From ₹700, with your name and number if you like. Free delivery in India.','shop','''<section class="container page-hero"><h1>Jerseys</h1></section>
+page('shop.html','Shop custom football jerseys | FOOTX India','Football jerseys from FOOTX India: Elite, Pro and Goalkeeper. From ₹699, with your name and number if you like. Free delivery in India.','shop','''<section class="container page-hero"><h1>Jerseys</h1></section>
 <section class="container" style="padding:1.5rem 0 4rem"><div class="grid-products" id="product-grid"></div></section>
 <section class="container"><ul class="promise">
   <li><b>Free delivery</b><span>Anywhere in India, in 6 to 8 days</span></li>
@@ -162,12 +163,12 @@ for p in PRODUCTS:
     # The text below is what search engines and link previews read; app.js replaces it with the live product page.
     page(fn,name+' | Custom name and number',p['description']+' '+inr(p['printed'])+' printed, '+inr(p['plain'])+' plain, free delivery in India.','shop',
       '<section class="container"><div class="product" id="product" data-id="'+p['id']+'"><div><img src="'+pic+'" alt="'+name+', front" width="1416" height="1724"></div><div><h1>'+p['name']+' Jersey</h1><p>'+html.escape(p['description'])+'</p><p>'+inr(p['printed'])+' with name and number, '+inr(p['plain'])+' plain. Free delivery in India.</p><ul>'+''.join('<li>'+html.escape(d)+'</li>' for d in p['details'])+'</ul></div></div></section>\n',
-      data,index=final,image='share-elite.jpg' if p['id']=='elite' else 'share.jpg')
+      data,index=final,image='share-'+p['id']+'.jpg' if final else 'share.jpg')
 
 # Old address, kept so shared links still open.
 open(os.path.join(ROOT,'product.html'),'w').write("""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>FOOTX jerseys</title>
-<script>(function(){var id=(new URLSearchParams(location.search).get('id')||location.hash.slice(1)).toLowerCase();location.replace(/^(elite|pro|master|goalkeeper)$/.test(id)?id+'-jersey.html':'shop.html')})();</script>
+<script>(function(){var id=(new URLSearchParams(location.search).get('id')||location.hash.slice(1)).toLowerCase();location.replace(/^(elite|pro|goalkeeper)$/.test(id)?id+'-jersey.html':'shop.html')})();</script>
 </head><body><a href="shop.html">Shop FOOTX jerseys</a></body></html>
 """)
 
@@ -175,21 +176,29 @@ page('cart.html','Cart · FOOTX','Your FOOTX cart.','cart','''<section class="co
 <section class="container" id="cart"></section>
 ''',index=False)
 
-text_page('about.html','About','About us','We are FOOTX India','''<img class="prose-photo" src="assets/img/pitch-wide.webp" alt="The FOOTX owner on the pitch in the Elite jersey" width="1600" height="1050">
-<p><strong>FOOTX India</strong> is a football YouTube channel with more than 23,000 subscribers. We make football challenge videos, review football boots and studs, collaborate with creators across the game, and host tournaments.</p>
-<p>The FOOTX jersey started as the kit we wear in our own videos. Now it is yours too: every jersey is made to order and printed with your name and number, the way a real kit should be.</p>
-<h2>What we stand for</h2>
-<ul><li><strong>Test your game.</strong> Play harder, try the challenge, and enjoy the ball.</li><li><strong>Made for you.</strong> Every jersey is printed for one person only.</li><li><strong>Simple and fair.</strong> One clear price with free delivery across India.</li></ul>
-<h2>Watch and follow</h2>
-<p><a data-social="youtube" href="#" target="_blank" rel="noopener">YouTube</a> · <a data-social="instagram" href="#" target="_blank" rel="noopener">Instagram</a> · <a data-social="moj" href="#" target="_blank" rel="noopener">Moj</a></p>''','About FOOTX India, the football YouTube channel behind FOOTX jerseys.')
+page('about.html','About · FOOTX','About FOOTX India, the football YouTube channel behind the official FOOTX jerseys.','about','''<section class="container page-hero"><span class="label">About</span><h1>FOOTX India</h1><p class="lede">A football channel made in India, for people who play. We test boots, set challenges, visit academies and host tournaments. FOOTX jerseys come from the same place.</p></section>
+<section class="container about">
+  <img class="about-photo" src="assets/img/pitch-wide.webp" alt="The FOOTX owner on the pitch in the Elite jersey" width="1600" height="1050">
+  <ul class="about-facts"><li><b>23K+</b><span>YouTube subscribers</span></li><li><b>165K</b><span>views on our academy fitness test</span></li><li><b>Free</b><span>jersey delivery anywhere in India</span></li></ul>
+  <h2>What we do</h2>
+  <div class="about-grid">
+    <div><h3>Challenges</h3><p>Skill, fitness and match challenges filmed with players and teams.</p></div>
+    <div><h3>Boot reviews</h3><p>Football boots and studs tried on the pitch, including budget pairs.</p></div>
+    <div><h3>Tournaments</h3><p>Matches and tournaments hosted for the football community.</p></div>
+    <div><h3>Collaborations</h3><p>Videos made with creators, academies and brands in football.</p></div>
+  </div>
+  <h2>The jerseys</h2>
+  <p class="about-text">Our jerseys began as the kit we wear on camera. Each one is made to order, with your name and number if you want them, and delivered free anywhere in India.</p>
+  <div class="ow-cta"><a class="btn btn-primary" href="shop.html">Shop jerseys</a><a class="btn btn-outline" data-social="youtube" href="#" target="_blank" rel="noopener">Watch on YouTube</a></div>
+  <p class="muted about-contact">For collaborations and sponsorships, email <a data-email href="#"></a>.</p>
+</section>
+''')
 
 text_page('contact.html','Contact','Contact','Get in touch','''<p>Questions about an order, sizes or an exchange? Email us and we will reply within 1 to 2 working days.</p>
 <table>
 <tr><th>Email</th><td><a data-email href="#"></a></td></tr>
-<tr><th>Business</th><td>FOOTX India<!-- TODO: owner's legal name --></td></tr>
-<tr><th>Phone</th><td><!-- TODO: owner's phone -->To be added</td></tr>
-<tr><th>Address</th><td><!-- TODO: owner's address -->To be added</td></tr>
-</table>
+<tr><th>Business</th><td>FOOTX India</td></tr>
+'''+''.join('<tr><th>'+k+'</th><td>'+html.escape(OWNER[v])+'</td></tr>\n' for k,v in (('Owner','name'),('Phone','phone'),('Address','address')) if OWNER[v])+'''</table>
 <p>Please include your order number when writing about an order.</p>''','Contact FOOTX India.')
 
 text_page('shipping.html','Shipping policy','Policies','Shipping policy','''<p><strong>Delivery is free on every order, anywhere in India.</strong></p>
@@ -218,13 +227,7 @@ text_page('exchange.html','Exchange and refund policy','Policies','Exchange &amp
 <p>Because printing starts soon after payment, orders cannot be cancelled once placed.</p>''','FOOTX exchange and refund policy.')
 
 text_page('size-guide.html','Size guide','Help','Size guide','''<p>FOOTX jerseys come in <strong>S, M, L, XL and XXL</strong> with a regular sports fit.</p>
-<!-- TODO: replace with the vendor's measurements -->
-<table><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr>
-<tr><td>S</td><td>To be added</td><td>To be added</td></tr>
-<tr><td>M</td><td>To be added</td><td>To be added</td></tr>
-<tr><td>L</td><td>To be added</td><td>To be added</td></tr>
-<tr><td>XL</td><td>To be added</td><td>To be added</td></tr>
-<tr><td>XXL</td><td>To be added</td><td>To be added</td></tr></table>
+'''+('<table><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr>\n'+''.join(f'<tr><td>{k}</td><td>{SIZE_CHART[k][0]}</td><td>{SIZE_CHART[k][1]}</td></tr>\n' for k in ('S','M','L','XL','XXL'))+'</table>' if len(SIZE_CHART)==5 else '<p>Not sure which size to pick? Email <a data-email href="#"></a> with your chest measurement and usual T-shirt size, and we will help you choose.</p>')+'''
 <p>Between two sizes? Choose the larger one. A size exchange on a printed jersey costs ₹500, so please check before ordering.</p>''','FOOTX jersey size guide.')
 
 text_page('privacy.html','Privacy policy','Policies','Privacy policy','''<p>This policy explains what information FOOTX India collects when you order and how we use it.</p>
@@ -241,7 +244,7 @@ text_page('privacy.html','Privacy policy','Policies','Privacy policy','''<p>This
 
 text_page('terms.html','Terms and conditions','Policies','Terms &amp; conditions','''<p>By ordering from footx.in you agree to these terms.</p>
 <h2>Products</h2>
-<p>All jerseys are made to order. Colours on screen can differ slightly from the printed jersey. Illustrations show the design; photos show the real product.</p>
+<p>All jerseys are made to order. Colours on screen can differ slightly from the printed jersey. Jersey images are digital renders made from the print design.</p>
 <h2>Prices and payment</h2>
 <p>Prices are in Indian rupees and include delivery within India. Orders are prepaid only, through Cashfree Payments.</p>
 <h2>Personalisation</h2>
@@ -250,6 +253,8 @@ text_page('terms.html','Terms and conditions','Policies','Terms &amp; conditions
 <p>See our <a href="shipping.html">shipping policy</a> and <a href="exchange.html">exchange and refund policy</a>.</p>
 <h2>Contact</h2>
 <p>Email <a data-email href="#"></a>. These terms are governed by the laws of India.</p>''','FOOTX terms and conditions.')
+
+page('order.html','Your order · FOOTX','Your FOOTX order.','','<section class="container empty" id="order"></section>\n',index=False)
 
 page('404.html','Page not found · FOOTX','This page does not exist.','','<section class="container empty"><h1>Page not found</h1><p class="muted">That link does not go anywhere.</p><a class="btn btn-primary" href="/shop.html">Shop jerseys</a></section>\n',index=False)
 _p=os.path.join(ROOT,'404.html'); _s=open(_p).read().replace('"assets/','"/assets/').replace('<head>','<head>\n<base href="/">'); open(_p,'w').write(_s)

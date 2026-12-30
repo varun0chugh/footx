@@ -1,29 +1,31 @@
 // Product catalogue. Prices in INR, delivery included.
 // printed = with the buyer's name and number; plain = no name or number.
-// `hero` is the transparent cut-out in the homepage line-up (1120 x 1316, any photo cut-out works).
+// `hero` is the transparent cut-out in the homepage line-up (1120 x 1316).
 // `render` holds the realistic images: front, side, and a back without name or number that the buyer's
 // text is drawn on. All share one 1416 x 1724 canvas. `shade` is the same back in plain white; it is
-// multiplied over the text so the print follows the folds. Without `render`, `artwork` is drawn instead.
-// `finalDesign: false` shows the jersey as a dark "coming soon" silhouette that cannot be ordered. To release it:
-// add its own `hero` and `render` images, fill in `description` and `details`, and set finalDesign to true.
+// multiplied over the text so the print follows the folds. `print` says where the text goes: x, baseline y,
+// font size, widest allowed width and stretch. `print.chest` (with `frontShade`) adds the number on the front.
+// `finalDesign: false` shows a jersey as "coming soon" with no way to order it.
 window.FOOTX_PRODUCTS = [
   {
     id: 'elite',
     hero: 'assets/img/hero-elite.webp',
     name: 'Elite',
     tagline: 'The original FOOTX camo.',
-    printed: 800,
-    plain: 700,
+    printed: 799,
+    plain: 699,
     finalDesign: true,
     render: {
       front: 'assets/img/elite-front.webp',
       side: 'assets/img/elite-side.webp',
       back: 'assets/img/elite-back-blank.webp',
       shade: 'assets/img/elite-back-shade.webp',
-      nameColor: '#f6f6f4',
-      numberColor: '#f6f6f4'
+      print: {
+        color: '#f6f6f4',
+        name: { x: 708, y: 401, size: 230, max: 660, stretch: 1.16 },
+        number: { x: 708, y: 967, size: 538, max: 560, stretch: 1.18 }
+      }
     },
-    artwork: { base: '#5d5d5d', dots: '#2b2b2b', camo: '#0c0c0c', trim: '#f5b301', nameColor: '#f5b301', numberColor: '#ffffff', logo: '#ffffff' },
     photos: [
       { src: 'assets/img/pitch-back.webp', alt: 'Back of the Elite jersey on the pitch, printed with ELITE and number 10' },
       { src: 'assets/img/pitch-smile.webp', alt: 'Elite jersey worn on the pitch, arms crossed' },
@@ -35,39 +37,52 @@ window.FOOTX_PRODUCTS = [
   },
   {
     id: 'pro',
-    hero: 'assets/img/jersey-soon.webp',
+    hero: 'assets/img/hero-pro.webp',
     name: 'Pro',
-    tagline: 'Built for match day.',
-    printed: 1000,
-    plain: 900,
-    finalDesign: false,
+    tagline: 'Black flame, mint trim.',
+    printed: 999,
+    plain: 899,
+    finalDesign: true,
+    render: {
+      front: 'assets/img/pro-front.webp',
+      side: 'assets/img/pro-side.webp',
+      back: 'assets/img/pro-back-blank.webp',
+      shade: 'assets/img/pro-back-shade.webp',
+      frontShade: 'assets/img/pro-front-shade.webp',
+      print: {
+        color: '#6ccaa4',
+        name: { x: 708, y: 401, size: 230, max: 660, stretch: 1.16 },
+        number: { x: 708, y: 967, size: 538, max: 520, stretch: 1.07 },
+        chest: { x: 708, y: 780, size: 235, max: 250, stretch: .97 }
+      }
+    },
     photos: [],
-    description: 'The FOOTX Pro football jersey, printed with your name and number. Coming soon.',
-    details: []
-  },
-  {
-    id: 'master',
-    hero: 'assets/img/jersey-soon.webp',
-    name: 'Master',
-    tagline: 'The royal edition.',
-    printed: 1200,
-    plain: 1100,
-    finalDesign: false,
-    photos: [],
-    description: 'The FOOTX Master football jersey, printed with your name and number. Coming soon.',
-    details: []
+    description: 'The FOOTX Pro football jersey: a dark flame print on black with a mint round neck, mint and yellow cuffs, the INDIA badge and a mint FX crest. Your number is printed on the chest and the back.',
+    details: ['Dark flame print on black', 'Mint round neck with mint and yellow ribbed cuffs', 'INDIA badge and mint FX crest on the chest', 'Number on the chest and back, name on the back', 'GROW YOUR GAME on the sleeve', 'Raglan half sleeve']
   },
   {
     id: 'goalkeeper',
-    hero: 'assets/img/jersey-soon.webp',
+    hero: 'assets/img/hero-goalkeeper.webp',
     name: 'Goalkeeper',
-    tagline: 'Stand out between the posts.',
-    printed: 1000,
-    plain: 900,
-    finalDesign: false,
+    tagline: 'Full sleeves, full colour.',
+    printed: 999,
+    plain: 899,
+    finalDesign: true,
+    render: {
+      front: 'assets/img/goalkeeper-front.webp',
+      side: 'assets/img/goalkeeper-side.webp',
+      back: 'assets/img/goalkeeper-back-blank.webp',
+      shade: 'assets/img/goalkeeper-back-shade.webp',
+      print: {
+        color: '#07142f',
+        edge: '#f6f4f0',
+        name: { x: 708, y: 428, size: 232, max: 600, stretch: 1.24, edge: 16 },
+        number: { x: 708, y: 988, size: 520, max: 480, stretch: 1.06, edge: 16 }
+      }
+    },
     photos: [],
-    description: 'The FOOTX Goalkeeper football jersey, printed with your name and number. Coming soon.',
-    details: []
+    description: 'The FOOTX Goalkeeper jersey: bright orange with a dark red strike pattern, navy full sleeves with twin orange stripes, a navy round neck, the INDIA badge and the FX crest. Add your own name and number, or keep it plain.',
+    details: ['Bright orange body with a dark red pattern', 'Navy full sleeves with two orange stripes', 'Navy round neck and ribbed cuffs', 'INDIA badge and FX crest on the chest', 'Raglan full sleeve']
   }
 ];
 

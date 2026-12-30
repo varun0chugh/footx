@@ -45,7 +45,7 @@
 
   /* ---------- Cart ---------- */
   var Cart = {
-    read: function () { try { return JSON.parse(Store.get('footx-cart')) || []; } catch (e) { return []; } },
+    read: function () { try { return (JSON.parse(Store.get('footx-cart')) || []).filter(function (i) { return window.FOOTX_findProduct(i.id); }); } catch (e) { return []; } },
     write: function (items) { Store.set('footx-cart', JSON.stringify(items)); updateCount(); },
     add: function (item) {
       var items = Cart.read();
@@ -63,7 +63,7 @@
   function j3d(p, back, extra) {
     back = back || {};
     return '<div class="j3d' + (extra || '') + '"><div class="j3d-tilt"><div class="j3d-flip">' +
-      '<div class="j3d-face front">' + window.FOOTX_view(p, { side: 'front', title: p.name + ' jersey, front' }) + '</div>' +
+      '<div class="j3d-face front">' + window.FOOTX_view(p, { side: 'front', number: back.number, title: p.name + ' jersey, front' }) + '</div>' +
       '<div class="j3d-face back">' + window.FOOTX_view(p, { side: 'back', name: back.name, number: back.number, title: p.name + ' jersey, back' }) + '</div>' +
       '</div></div></div>';
   }
@@ -121,11 +121,16 @@
   /* ---------- Homepage: try a name and number ---------- */
   function initMaker() {
     var root = $('#maker'); if (!root) return;
-    var p = window.FOOTX_findProduct('elite'), view = $('#mk-view'), n = $('#mk-name'), k = $('#mk-number');
+    var list = window.FOOTX_PRODUCTS.filter(function (p) { return p.finalDesign; }), p = list[0];
+    var view = $('#mk-view'), n = $('#mk-name'), k = $('#mk-number'), pick = $('#mk-pick');
+    pick.innerHTML = list.map(function (x) { return '<button class="opt" type="button" data-id="' + x.id + '">' + x.name + '</button>'; }).join('');
     function draw() {
-      view.innerHTML = window.FOOTX_view(p, { side: 'back', name: n.value.trim() || 'ELITE', number: k.value === '' ? '10' : k.value, title: 'Back of the Elite jersey with your name and number' });
+      view.innerHTML = window.FOOTX_view(p, { side: 'back', name: n.value.trim() || 'ELITE', number: k.value === '' ? (p.id === 'goalkeeper' ? '1' : '10') : k.value, title: 'Back of the ' + p.name + ' jersey with your name and number' });
       window.FOOTX_fit(view);
+      $('#mk-price').textContent = inr(p.printed);
+      $all('button', pick).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === p.id)); });
     }
+    pick.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { p = window.FOOTX_findProduct(b.dataset.id); draw(); } });
     n.addEventListener('input', function () { var v = cleanName(n.value); if (v !== n.value) n.value = v; draw(); });
     k.addEventListener('input', function () { k.value = cleanNumber(k.value); draw(); });
     root.addEventListener('submit', function (e) {
@@ -133,7 +138,6 @@
       Store.set('footx-draft', JSON.stringify({ name: n.value.trim(), number: k.value }));
       location.href = url(p);
     });
-    $('#mk-price').textContent = inr(p.printed);
     draw();
   }
 
@@ -158,7 +162,7 @@
     if (!el) return;
     el.innerHTML = window.FOOTX_PRODUCTS.map(function (p) {
       return '<a class="card reveal" href="' + url(p) + '">' +
-        '<div class="card-media">' + (p.finalDesign ? '' : '<span class="tag">Coming soon</span>') + j3d(p, { name: 'ELITE', number: '10' }) + '</div>' +
+        '<div class="card-media">' + (p.finalDesign ? '' : '<span class="tag">Coming soon</span>') + j3d(p, { name: 'ELITE', number: p.id === 'goalkeeper' ? '1' : '10' }) + '</div>' +
         '<div class="card-body"><div><h3>' + p.name + '</h3><p>' + p.tagline + '</p></div><div class="price">From ' + inr(p.plain) + '</div></div></a>';
     }).join('');
     $all('.card', el).forEach(function (c) {
@@ -171,12 +175,12 @@
 
   /* ---------- Homepage runway ----------
      One number drives everything: `p` is the current jersey position as a float.
-     Each jersey's depth is d = wrap(i - p, 4), read from a table and interpolated,
+     Each jersey's depth is d = wrap(i - p, M), read from a table and interpolated,
      so the line walks forward when you drag, scroll sideways or press the arrow keys. */
   function initRunway() {
     var root = $('#runway'); if (!root) return;
     var stage = $('#rw-stage'), line = $('#rw-line'), rail = $('#rw-rail');
-    var P = window.FOOTX_PRODUCTS, N = P.length;
+    var P = window.FOOTX_PRODUCTS, N = P.length, M = N < 5 ? N * 2 : N; // short ranges stand in the line twice, so it never has a gap
     var KD = [-1, 0, 1, 2, 3];
     var K = {
       x: [1.22, .68, .385, .21, .11],   // centre, fraction of stage width
@@ -191,12 +195,13 @@
     }
     function wrap(v, n) { return ((v + 1) % n + n) % n - 1; }
 
-    line.innerHTML = P.map(function (p, i) {
-      return '<div class="rw-m" data-i="' + i + '"><img src="' + p.hero + '" alt="' + p.name + ' jersey, front" width="1120" height="1316" draggable="false"></div>';
+    line.innerHTML = Array.apply(null, { length: M }).map(function (_, i) {
+      var p = P[i % N];
+      return '<div class="rw-m" data-i="' + i % N + '"><img src="' + p.hero + '" alt="' + (i < N ? p.name + ' jersey, front' : '') + '" width="1120" height="1316" draggable="false"></div>';
     }).join('');
     var ms = $all('.rw-m', line);
     if (rail) rail.innerHTML = P.map(function (p, i) {
-      return '<button class="rw-item" type="button" data-i="' + i + '">' + window.FOOTX_view(p, { side: 'back', name: 'ELITE', number: '10' }) +
+      return '<button class="rw-item" type="button" data-i="' + i + '">' + window.FOOTX_view(p, { side: 'back', name: 'ELITE', number: p.id === 'goalkeeper' ? '1' : '10' }) +
         '<span><b>' + p.name + '</b><small>' + (p.finalDesign ? 'From ' + inr(p.plain) : 'Coming soon') + '</small>' + '</span></button>';
     }).join('');
     var roll = $('#rw-roll');
@@ -218,7 +223,7 @@
     function paint() {
       if (p === last) return; last = p;
       ms.forEach(function (m, i) {
-        var d = wrap(i - p, N);
+        var d = wrap(i - p, M);
         var s = at(K.h, d) * H / h0;
         var x = at(K.x, d) * W - w0 * s / 2, y = at(K.f, d) * H - h0 * s;
         m.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
@@ -288,6 +293,7 @@
     if (rail) rail.addEventListener('click', function (e) { var b = e.target.closest('.rw-item'); if (b) jump(Number(b.dataset.i)); });
 
     window.addEventListener('resize', measure);
+    $('.rw-of', root).textContent = '/ ' + ('0' + N).slice(-2);
     measure();
     if (!calm) { p = -.9; go(0); } // the line walks in on load
   }
@@ -331,7 +337,7 @@
       '<div class="facts">' +
       '<details open><summary>Details</summary><ul>' + p.details.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul></details>' +
       '<details><summary>Delivery</summary><p>Made to order and delivered free anywhere in India in 6 to 8 days. Prepaid orders only: UPI, cards and netbanking.</p></details>' +
-      '<details><summary>Exchanges</summary><p>No returns or refunds. Free exchange for defects or printing errors. Size exchange on a printed jersey costs ₹500. Request within 7 days of delivery. <a href="exchange.html">Full policy</a></p></details>' +
+      '<details><summary>Exchanges</summary><p>No returns or refunds. Free exchange for defects or printing errors. A size exchange on a printed jersey costs ₹500. Request within 7 days of delivery. <a href="exchange.html">Full policy</a></p></details>' +
       '</div></div>';
 
     var stage = $('#stage'), jj = $('.j3d', stage);
@@ -355,7 +361,8 @@
     function drawBack() {
       var face = $('.j3d-face.back', stage);
       face.innerHTML = window.FOOTX_view(p, { side: 'back', name: state.printed ? (state.name || 'YOUR NAME') : '', number: state.printed ? (state.number === '' ? '10' : state.number) : '', title: p.name + ' jersey, back' });
-      window.FOOTX_fit(face);
+      if (p.render.print.chest) $('.j3d-face.front', stage).innerHTML = window.FOOTX_view(p, { side: 'front', number: state.printed ? (state.number === '' ? '10' : state.number) : '', title: p.name + ' jersey, front' });
+      window.FOOTX_fit(stage);
     }
     function drawPrice() {
       var t = inr((state.printed ? p.printed : p.plain) * state.qty);
@@ -461,11 +468,42 @@
         if (anyPrinted && !$('#spell-ok').checked) { msg.textContent = 'Please confirm the spelling of the name and number.'; return; }
         if (!$('#terms-ok').checked) { msg.textContent = 'Please accept the terms and exchange policy.'; return; }
         if (!CONFIG.paymentsLive) { msg.textContent = 'Online payment opens soon.'; return; }
-        msg.textContent = '';
-        // Payment flow is added with Cashfree.
+        msg.textContent = 'Opening secure payment…';
+        var btn = this, customer = {}; btn.disabled = true;
+        $all('[name]', form).forEach(function (f) { customer[f.name] = f.value.trim(); });
+        fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: Cart.read(), customer: customer }) })
+          .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); })
+          .then(function (d) { return loadScript('https://sdk.cashfree.com/js/v3/cashfree.js').then(function () { return window.Cashfree({ mode: d.mode }).checkout({ paymentSessionId: d.session, redirectTarget: '_self' }); }); })
+          .then(function (r) { if (r && r.error) throw new Error(r.error.message); })
+          .catch(function (e) { btn.disabled = false; msg.textContent = (e && e.message) || 'Payment could not be opened. Please try again.'; });
       });
     }
     render();
+  }
+
+  function loadScript(src) {
+    return new Promise(function (ok, no) {
+      var el = document.createElement('script'); el.src = src; el.onload = ok;
+      el.onerror = function () { no(new Error('Payment could not be opened. Please check your connection and try again.')); };
+      document.head.appendChild(el);
+    });
+  }
+
+  /* ---------- After payment ---------- */
+  function initOrder() {
+    var root = $('#order'); if (!root) return;
+    var id = (new URLSearchParams(location.search).get('id') || '').replace(/[^A-Za-z0-9-]/g, ''), tries = 0;
+    function show(h, t, btn) { root.innerHTML = '<h1>' + h + '</h1><p class="muted">' + t + '</p>' + (btn || ''); }
+    var home = '<a class="btn btn-primary" href="shop.html">Back to jerseys</a>', mail = '<a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a>';
+    if (!id) { show('No order found', 'Open this page from your order link, or email ' + mail + '.', home); return; }
+    show('Checking your payment', 'This takes a few seconds.');
+    (function check() {
+      fetch('/api/order?id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.status === 'PAID') { Cart.write([]); show('Order confirmed', 'Order <b>' + id + '</b>. We have emailed your receipt. Your jersey arrives in 6 to 8 days.', home); }
+        else if (d.status === 'ACTIVE' && ++tries < 6) setTimeout(check, 2500);
+        else show('Payment not completed', 'Order <b>' + id + '</b> has not been paid. Your cart is still saved. If money left your account, email ' + mail + ' with this order number.', '<a class="btn btn-primary" href="cart.html">Back to cart</a>');
+      }).catch(function () { show('We could not check your payment', 'If money left your account, email ' + mail + ' with order <b>' + id + '</b>.', home); });
+    })();
   }
 
   /* ---------- Boot ---------- */
@@ -487,6 +525,7 @@
     renderGrid($('#product-grid'));
     initProduct();
     initCart();
+    initOrder();
     updateCount();
     window.FOOTX_fit();
     reveal();

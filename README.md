@@ -3,14 +3,32 @@
 Static storefront for FOOTX India jerseys, hosted on Cloudflare Pages.
 
 - Pages are written by `python3 tools/build.py`: edit text there, not in the HTML files. It also writes `sitemap.xml` and the product data Google reads. Run it after changing `products.js`.
-- Jersey pages: `elite-jersey.html`, `pro-jersey.html`, `master-jersey.html`, `goalkeeper-jersey.html`. `product.html?id=…` forwards to them.
-- `finalDesign: false` jerseys show a Preview tag and are hidden from Google until the real design is in.
-- Realistic images: `render` in `products.js` (front, side, blank back, white shading map, all on one 1416 x 1724 canvas). The buyer's name and number are drawn over the blank back.
+- Jersey pages: `elite-jersey.html`, `pro-jersey.html`, `goalkeeper-jersey.html`. `product.html?id=…` forwards to them.
+- Jersey images: `render` in `products.js` (front, side, blank back, white shading maps, all on one 1416 x 1724 canvas). The buyer's name and number are drawn over the blank images at the positions in `render.print`.
+- `finalDesign: false` shows a jersey as coming soon: no ordering, hidden from Google.
+- Upcoming launches on the homepage: edit the `launches` section in `tools/build.py`.
+- Owner's name, phone and address, and the size chart: fill in `OWNER` and `SIZE_CHART` at the top of `tools/build.py`, then run it.
 - Products and prices: `assets/js/products.js`.
 - Homepage line-up images: `assets/img/hero-*.webp`, transparent cut-outs set by `hero` in `products.js`.
-- Jersey illustrations (with live name and number): `assets/js/jersey.js`.
+- Jersey views with live name and number: `assets/js/jersey.js`.
 - Layout, theme toggle, cart and checkout form: `assets/js/app.js`.
-- Payments (Cashfree) and order emails come next, via Cloudflare Pages Functions. `paymentsLive` in `app.js` stays `false` until then.
+
+## Payments and order emails
+
+`functions/` runs on Cloudflare Pages. `api/checkout` checks the cart, works out the price and opens a Cashfree payment. `api/payment-webhook` is called by Cashfree after a successful payment and emails the order to every address in `ORDER_EMAILS`, plus a receipt to the buyer. Tests: `node --test tests/orders.test.mjs`.
+
+Nothing is charged or sent until these are set in the Pages project (Settings → Variables and secrets, and Bindings) and `paymentsLive` in `app.js` is `true`:
+
+| Name | What it is |
+| --- | --- |
+| `ORDERS` | KV namespace binding that stores orders |
+| `CASHFREE_APP_ID`, `CASHFREE_SECRET` | Cashfree keys (secret) |
+| `CASHFREE_MODE` | `sandbox` for test orders, then `production` |
+| `RESEND_API_KEY` | Email service key (secret) |
+| `EMAIL_FROM` | Sender on the verified domain, e.g. `FOOTX <orders@footx.in>` |
+| `ORDER_EMAILS` | Addresses that receive every order, separated by commas (secret) |
+
+Never put keys or private email addresses in this repository.
 
 ## Deploy
 
