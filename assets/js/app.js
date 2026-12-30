@@ -13,6 +13,7 @@
     moon: '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
     sun: '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 14H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+    tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>'
   };
 
@@ -39,9 +40,19 @@
     }
   };
 
-  /* ---------- Theme ---------- */
-  function setTheme(t) { document.documentElement.setAttribute('data-theme', t); Store.set('footx-theme', t); }
-  function toggleTheme() { setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); }
+  /* ---------- Theme ----------
+     Kept in data-mode, not data-theme: some viewers and browser add-ons write their own data-theme on the page. */
+  var root = document.documentElement;
+  function showTheme(t) {
+    root.setAttribute('data-mode', t);
+    var m = $('meta[name="theme-color"]'); if (m) m.content = t === 'light' ? '#f4f5f7' : '#08080a';
+  }
+  function setTheme(t) { showTheme(t); Store.set('footx-theme', t); }
+  function savedTheme() { showTheme(Store.get('footx-theme') === 'light' ? 'light' : 'dark'); }
+  function toggleTheme() { setTheme(root.getAttribute('data-mode') === 'light' ? 'dark' : 'light'); }
+  // Back and Forward can bring back an old copy of a page, and the shop may be open in two tabs: match the saved choice.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { savedTheme(); updateCount(); } });
+  window.addEventListener('storage', function (e) { if (e.key === 'footx-theme') savedTheme(); if (e.key === 'footx-cart') updateCount(); });
 
   /* ---------- Cart ---------- */
   var Cart = {
@@ -80,6 +91,50 @@
     area.addEventListener('pointerleave', function () { t.style.transform = ''; });
   }
 
+  // Shown wherever someone is about to order
+  function madeToOrder(many) {
+    return '<div class="mto">' + ICONS.tag + '<div><b>Made to order. No returns, refunds or exchanges.</b><span>' + (many ? 'Your order is' : 'Your jersey is') +
+      ' printed only after you pay, so please check the size' + (many ? 's' : '') + ' and spelling. If it arrives damaged or misprinted, we replace it free. <a href="exchange.html">Policy</a></span></div></div>';
+  }
+
+  /* ---------- Depth ----------
+     Sets --dx and --dy (-1 to 1) on an element as the cursor crosses it; the stylesheet moves each layer by its own amount. */
+  function depth(el, gyro) {
+    if (calm || !el) return;
+    var tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    function frame() {
+      x += (tx - x) * .085; y += (ty - y) * .085;
+      var done = Math.abs(tx - x) + Math.abs(ty - y) < .002; if (done) { x = tx; y = ty; }
+      el.style.setProperty('--dx', x.toFixed(4)); el.style.setProperty('--dy', y.toFixed(4));
+      raf = done ? 0 : requestAnimationFrame(frame);
+    }
+    function to(a, b) { tx = Math.max(-1, Math.min(1, a)); ty = Math.max(-1, Math.min(1, b)); if (!raf) raf = requestAnimationFrame(frame); }
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var r = el.getBoundingClientRect(); to((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+    });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') to(0, 0); });
+    // Android phones report tilt without asking. iPhones need a permission pop-up, so there only the scroll moves the layers.
+    var D = window.DeviceOrientationEvent;
+    if (gyro && D && !D.requestPermission && window.matchMedia('(pointer: coarse)').matches) {
+      var g0 = null, b0 = null;
+      window.addEventListener('deviceorientation', function (e) {
+        if (e.gamma === null || window.scrollY > el.offsetHeight) return;
+        if (g0 === null) { g0 = e.gamma; b0 = e.beta; }
+        g0 += (e.gamma - g0) * .01; b0 += (e.beta - b0) * .01; // follow the way the phone is held
+        to((e.gamma - g0) / 16, (e.beta - b0) / 16);
+      });
+    }
+  }
+  function initDepth() {
+    var o = $('.owner'); if (!o || calm) return;
+    depth(o, true); depth($('.maker-wrap')); $all('.launch-stage').forEach(function (l) { depth(l); });
+    var q = 0;
+    window.addEventListener('scroll', function () {
+      if (!q) q = requestAnimationFrame(function () { q = 0; o.style.setProperty('--ds', Math.min(1, Math.max(0, window.scrollY / o.offsetHeight)).toFixed(4)); });
+    }, { passive: true });
+  }
+
   /* ---------- Layout ---------- */
   function header(active) {
     var links = [['shop.html', 'Shop', 'shop'], ['about.html', 'About', 'about'], ['contact.html', 'Contact', 'contact']];
@@ -99,7 +154,7 @@
       '<div class="footer-grid">' +
       '<div class="footer-lead"><p>Official jerseys of<br>FOOTX India.</p><a class="footer-mail" href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a></div>' +
       '<div><h4>Shop</h4><ul>' + window.FOOTX_PRODUCTS.map(function (p) { return '<li><a href="' + url(p) + '">' + p.name + (p.finalDesign ? '' : ' <small>Soon</small>') + '</a></li>'; }).join('') + '</ul></div>' +
-      '<div><h4>Help</h4><ul><li><a href="shipping.html">Shipping</a></li><li><a href="exchange.html">Exchanges</a></li><li><a href="size-guide.html">Size guide</a></li><li><a href="contact.html">Contact</a></li></ul></div>' +
+      '<div><h4>Help</h4><ul><li><a href="shipping.html">Shipping</a></li><li><a href="exchange.html">Returns</a></li><li><a href="size-guide.html">Size guide</a></li><li><a href="contact.html">Contact</a></li></ul></div>' +
       '<div><h4>Follow</h4><ul><li><a href="' + CONFIG.youtube + '" target="_blank" rel="noopener">YouTube</a></li><li><a href="' + CONFIG.instagram + '" target="_blank" rel="noopener">Instagram</a></li><li><a href="' + CONFIG.moj + '" target="_blank" rel="noopener">Moj</a></li></ul></div>' +
       '</div>' +
       '<div class="footer-word" aria-hidden="true">FOOTX</div>' +
@@ -331,13 +386,14 @@
       '<input class="input" id="in-number" inputmode="numeric" maxlength="2" placeholder="Number" autocomplete="off" aria-label="Number to print"></div>' +
       '<p class="note">Up to ' + R.nameMax + ' letters and a number from 0 to ' + R.numberMax + '. Printed exactly as typed.</p></div></div>' +
       '<div class="field"><div class="field-head"><span>Size</span><a href="size-guide.html">Size guide</a></div><div class="sizes" id="sizes">' +
-      window.FOOTX_SIZES.map(function (s) { return '<button class="opt" type="button" data-size="' + s + '" aria-pressed="false">' + s + '</button>'; }).join('') + '</div></div>' +
+      window.FOOTX_SIZES.map(function (s) { return '<button class="opt" type="button" data-size="' + s + '" aria-pressed="false">' + s + '<small>' + window.FOOTX_CHEST[s] + '″</small></button>'; }).join('') + '</div><p class="note">Fits chest, in inches. Between two sizes? Choose the larger one.</p></div>' +
+      madeToOrder() +
       '<div class="buy-row"><div class="qty"><button type="button" id="qty-minus" aria-label="Decrease quantity">−</button><input id="qty" value="1" aria-label="Quantity" readonly><button type="button" id="qty-plus" aria-label="Increase quantity">+</button></div>' +
       '<button class="btn btn-primary" id="add" type="button">Add to cart</button></div><p class="note" id="add-msg" role="alert"></p>' +
       '<div class="facts">' +
       '<details open><summary>Details</summary><ul>' + p.details.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul></details>' +
       '<details><summary>Delivery</summary><p>Made to order and delivered free anywhere in India in 6 to 8 days. Prepaid orders only: UPI, cards and netbanking.</p></details>' +
-      '<details><summary>Exchanges</summary><p>No returns or refunds. Free exchange for defects or printing errors. A size exchange on a printed jersey costs ₹500. Request within 7 days of delivery. <a href="exchange.html">Full policy</a></p></details>' +
+      '<details><summary>Returns and exchanges</summary><p>Each jersey is made to order, so it cannot be returned, refunded or exchanged, including for size. If yours arrives damaged or misprinted, email us within 7 days of delivery and we replace it free. <a href="exchange.html">Full policy</a></p></details>' +
       '</div></div>';
 
     var stage = $('#stage'), jj = $('.j3d', stage);
@@ -401,7 +457,7 @@
       if (state.printed && (!state.name || state.number === '')) { msg.textContent = 'Enter the name and number to print, or choose Plain.'; return; }
       msg.textContent = '';
       Cart.add({ id: p.id, size: state.size, printed: state.printed, name: state.printed ? state.name.toUpperCase() : '', number: state.printed ? state.number : '', qty: state.qty });
-      toast(p.name + ' Jersey, size ' + state.size + ', added. <a href="cart.html">View cart</a>');
+      toast('<span>' + p.name + ' Jersey, size ' + state.size + ', added<small>Made to order: no returns or exchanges</small></span><a href="cart.html">View cart</a>');
     });
     // Name and number typed on the homepage
     var draft = null; try { draft = JSON.parse(Store.get('footx-draft') || 'null'); } catch (e) {}
@@ -451,8 +507,9 @@
         '<div class="sum-row"><span>Subtotal</span><span>' + inr(total) + '</span></div>' +
         '<div class="sum-row"><span>Delivery</span><span>Free</span></div>' +
         '<div class="sum-row total"><span>Total</span><span>' + inr(total) + '</span></div>' +
+        madeToOrder(true) +
         (anyPrinted ? '<label class="check"><input type="checkbox" id="spell-ok"> <span>I have checked the spelling of the name and number. Spelling mistakes cannot be exchanged.</span></label>' : '') +
-        '<label class="check"><input type="checkbox" id="terms-ok"> <span>I agree to the <a href="terms.html">terms</a> and <a href="exchange.html">exchange policy</a>.</span></label>' +
+        '<label class="check"><input type="checkbox" id="terms-ok"> <span>I understand my order is non-refundable and non-exchangeable because it is made to order. I agree to the <a href="terms.html">terms</a> and <a href="exchange.html">policy</a>.</span></label>' +
         '<button class="btn btn-primary btn-block" id="pay" type="button">Pay ' + inr(total) + '</button>' +
         '<p class="note" id="pay-msg" role="alert"></p>' +
         '<p class="note">Prepaid: UPI, cards, netbanking.</p>' +
@@ -466,7 +523,7 @@
         var form = $('#checkout'), msg = $('#pay-msg');
         if (!form.checkValidity()) { form.reportValidity(); msg.textContent = 'Please fill in all delivery details.'; return; }
         if (anyPrinted && !$('#spell-ok').checked) { msg.textContent = 'Please confirm the spelling of the name and number.'; return; }
-        if (!$('#terms-ok').checked) { msg.textContent = 'Please accept the terms and exchange policy.'; return; }
+        if (!$('#terms-ok').checked) { msg.textContent = 'Please confirm the made to order terms.'; return; }
         if (!CONFIG.paymentsLive) { msg.textContent = 'Online payment opens soon.'; return; }
         msg.textContent = 'Opening secure payment…';
         var btn = this, customer = {}; btn.disabled = true;
@@ -520,6 +577,7 @@
     $all('[data-social]').forEach(function (a) { a.href = CONFIG[a.dataset.social]; });
     $all('[data-fx]').forEach(function (el) { el.outerHTML = window.FOOTX_fx(el.className); });
     initHeader();
+    initDepth();
     initMaker();
     initRunway();
     renderGrid($('#product-grid'));

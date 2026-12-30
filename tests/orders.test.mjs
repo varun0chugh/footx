@@ -54,7 +54,7 @@ test('a failed email is tried again', async () => {
 });
 test('bad carts are refused', async () => {
   const t = setup();
-  for (const [i, c] of [[[], {}], [[{ ...items[0], id: 'master' }], {}], [[{ ...items[0], size: 'XS' }], {}], [[{ ...items[0], qty: 0 }], {}], [[{ ...items[0], qty: 1.5 }], {}], [[{ ...items[0], name: '' }], {}], [[{ ...items[0], number: '100' }], {}], [items, { phone: '123' }], [items, { email: 'a@b.c,d@e.f' }], [items, { pincode: '0' }], [items, { address: '' }]])
+  for (const [i, c] of [[[], {}], [[{ ...items[0], id: 'master' }], {}], [[{ ...items[0], size: 'XXS' }], {}], [[{ ...items[0], qty: 0 }], {}], [[{ ...items[0], qty: 1.5 }], {}], [[{ ...items[0], name: '' }], {}], [[{ ...items[0], number: '100' }], {}], [items, { phone: '123' }], [items, { email: 'a@b.c,d@e.f' }], [items, { pincode: '0' }], [items, { address: '' }]])
     assert.equal((await buy(t.env, { items: i, customer: { ...customer, ...c } })).status, 400, JSON.stringify([i, c]));
   assert.equal(t.calls.length, 0);
 });

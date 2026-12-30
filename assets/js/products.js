@@ -50,15 +50,17 @@ window.FOOTX_PRODUCTS = [
       shade: 'assets/img/pro-back-shade.webp',
       frontShade: 'assets/img/pro-front-shade.webp',
       print: {
-        color: '#6ccaa4',
-        name: { x: 708, y: 401, size: 230, max: 660, stretch: 1.16 },
-        number: { x: 708, y: 967, size: 538, max: 520, stretch: 1.07 },
-        chest: { x: 708, y: 780, size: 235, max: 250, stretch: .97 }
+        font: 'varsity', // white block letters with an outline; stroke = [inner, gap, outline]
+        color: '#ffffff',
+        gap: '#15161a',
+        name: { x: 708, y: 432, size: 168, max: 640, stretch: 1, stroke: [5, 19, 29] },
+        number: { x: 708, y: 872, size: 470, max: 520, stretch: .76, stroke: [16, 46, 68] },
+        chest: { x: 708, y: 770, size: 205, max: 250, stretch: .76, stroke: [7, 20, 30] }
       }
     },
     photos: [],
-    description: 'The FOOTX Pro football jersey: a dark flame print on black with a mint round neck, mint and yellow cuffs, the INDIA badge and a mint FX crest. Your number is printed on the chest and the back.',
-    details: ['Dark flame print on black', 'Mint round neck with mint and yellow ribbed cuffs', 'INDIA badge and mint FX crest on the chest', 'Number on the chest and back, name on the back', 'GROW YOUR GAME on the sleeve', 'Raglan half sleeve']
+    description: 'The FOOTX Pro football jersey: a dark flame print on black with a mint round neck, mint and yellow cuffs, the INDIA badge and a white FX crest. Your number is printed in white on the chest and the back.',
+    details: ['Dark flame print on black', 'Mint round neck with mint and yellow ribbed cuffs', 'INDIA badge and white FX crest on the chest', 'White number on the chest and back, name on the back', 'GROW YOUR GAME on the sleeve', 'Raglan half sleeve']
   },
   {
     id: 'goalkeeper',
@@ -86,9 +88,11 @@ window.FOOTX_PRODUCTS = [
   }
 ];
 
-window.FOOTX_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+// Sizes on sale, with the chest each one fits in inches.
+window.FOOTX_CHEST = { XS: 34, S: 36, M: 38, L: 40, XL: 42, XXL: 44 };
+window.FOOTX_SIZES = Object.keys(window.FOOTX_CHEST);
 
-// Personalisation limits (to confirm with the vendor).
+// Personalisation limits.
 window.FOOTX_PRINT_RULES = { nameMax: 12, numberMax: 99 };
 
 window.FOOTX_findProduct = function (id) {

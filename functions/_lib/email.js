@@ -28,8 +28,8 @@ export function buyerEmail(order, contact) {
   return {
     subject: `Your FOOTX order ${order.id}`,
     html: shell(`<h2 style="margin:0 0 4px">Order confirmed</h2><p style="margin:0 0 18px;color:#555">${esc(order.id)}</p>${table(order)}
-<h3>Delivery</h3><p>${address(order.customer).map(esc).join('<br>')}</p><p>Your jersey is made to order and arrives in 6 to 8 days. We will email you the courier and tracking number once it ships.</p><p>Something wrong? Write to ${esc(contact)} with your order number.</p>`),
-    text: ['Order confirmed ' + order.id, '', ...order.lines.map(itemText), 'Total ' + inr(order.total), '', 'Delivery to', ...address(order.customer), '', 'Your jersey is made to order and arrives in 6 to 8 days.', 'Questions: ' + contact].join('\n')
+<h3>Delivery</h3><p>${address(order.customer).map(esc).join('<br>')}</p><p>Your jersey is made to order and arrives in 6 to 8 days. We will email you the courier and tracking number once it ships.</p><p>Because it is printed for you, it cannot be cancelled, returned, refunded or exchanged. If it arrives damaged or misprinted, write to us within 7 days of delivery and we replace it free.</p><p>Something wrong? Write to ${esc(contact)} with your order number.</p>`),
+    text: ['Order confirmed ' + order.id, '', ...order.lines.map(itemText), 'Total ' + inr(order.total), '', 'Delivery to', ...address(order.customer), '', 'Your jersey is made to order and arrives in 6 to 8 days.', 'It cannot be cancelled, returned, refunded or exchanged. If it arrives damaged or misprinted, write to us within 7 days of delivery and we replace it free.', 'Questions: ' + contact].join('\n')
   };
 }
 

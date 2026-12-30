@@ -7,7 +7,8 @@ Static storefront for FOOTX India jerseys, hosted on Cloudflare Pages.
 - Jersey images: `render` in `products.js` (front, side, blank back, white shading maps, all on one 1416 x 1724 canvas). The buyer's name and number are drawn over the blank images at the positions in `render.print`.
 - `finalDesign: false` shows a jersey as coming soon: no ordering, hidden from Google.
 - Upcoming launches on the homepage: edit the `launches` section in `tools/build.py`.
-- Owner's name, phone and address, and the size chart: fill in `OWNER` and `SIZE_CHART` at the top of `tools/build.py`, then run it.
+- Owner's details on the Contact page, and the YouTube subscriber and view totals: top of `tools/build.py`, then run it. Sizes and chest measurements: `FOOTX_CHEST` in `products.js`.
+- Homepage depth effect: `depth()` in `app.js` sets `--dx`, `--dy` and `--ds`; the last part of `style.css` says how far each layer moves. The owner photo is two images: `pitch-plate*.webp` (the pitch without him) and `owner-cut*.webp`.
 - Products and prices: `assets/js/products.js`.
 - Homepage line-up images: `assets/img/hero-*.webp`, transparent cut-outs set by `hero` in `products.js`.
 - Jersey views with live name and number: `assets/js/jersey.js`.
@@ -32,7 +33,7 @@ Never put keys or private email addresses in this repository.
 
 ## Deploy
 
-Cloudflare Pages → Create project → Connect to Git → this repo. Framework preset: None. Build command: empty. Output directory: `/`.
+Cloudflare dashboard → Workers & Pages → Create application → continue to Pages → Import an existing Git repository → this repo. Framework preset: None. Build command: empty. Output directory: `/`.
 
 ## Local preview
 
