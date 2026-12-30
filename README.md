@@ -33,7 +33,7 @@ Never put keys or private email addresses in this repository.
 
 ## Deploy
 
-Cloudflare dashboard → Workers & Pages → Create application → continue to Pages → Import an existing Git repository → this repo. Framework preset: None. Build command: empty. Output directory: `/`.
+Cloudflare dashboard → Workers & Pages → Create application → continue to Pages → Import an existing Git repository → this repo. Framework preset: None. Build command: `exit 0`. Use the Pages form, not the Workers one that asks for a deploy command. Output directory: `/`.
 
 ## Local preview
 
