@@ -1,15 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="FX">
-  <!-- FX monogram, redrawn from the FOOTX crest -->
-  <defs>
-    <mask id="fx-gap">
-      <rect width="600" height="300" fill="#fff"/>
-      <polygon points="285,95 375,95 525,285 440,285" fill="none" stroke="#000" stroke-width="22" stroke-linejoin="miter"/>
-    </mask>
-  </defs>
-  <g fill="currentColor">
-    <polygon points="132,8 446,8 398,64 98,64"/>
-    <polygon points="92,96 300,96 262,150 162,150 78,262 6,262"/>
-    <polygon points="512,40 594,40 254,285 170,285" mask="url(#fx-gap)"/>
-    <polygon points="285,95 375,95 525,285 440,285"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 586 290" role="img" aria-label="FX">
+  <!-- FX monogram, traced from the crest on the FOOTX jerseys -->
+  <g fill="currentColor"><polygon points="156,6 439,6 378,60 102,60"/><polygon points="108,91 300,91 315,95 519,284 445,284 280,138 296,122 278,136 256,148 150,148 99,223 6,253"/><polygon points="385,128 463,58 580,36 422,161"/><polygon points="310,177 349,214 252,284 160,284"/></g>
 </svg>

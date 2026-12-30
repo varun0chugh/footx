@@ -8,14 +8,13 @@
     });
   }
 
-  // FX monogram (600 x 300), redrawn from the FOOTX crest. The gap where the strokes cross is a mask.
-  function fxShapes(mid) {
-    return '<mask id="' + mid + '"><rect width="600" height="300" fill="#fff"/><polygon points="285,95 375,95 525,285 440,285" fill="none" stroke="#000" stroke-width="22"/></mask>' +
-      '<polygon points="132,8 446,8 398,64 98,64"/><polygon points="92,96 300,96 262,150 162,150 78,262 6,262"/>' +
-      '<polygon points="512,40 594,40 254,285 170,285" mask="url(#' + mid + ')"/><polygon points="285,95 375,95 525,285 440,285"/>';
-  }
+  // FX monogram, traced from the crest on the jerseys. Same shapes as assets/img/logo.svg and favicon.svg.
+  var FX = '<polygon points="156,6 439,6 378,60 102,60"/>' +
+    '<polygon points="108,91 300,91 315,95 519,284 445,284 280,138 296,122 278,136 256,148 150,148 99,223 6,253"/>' +
+    '<polygon points="385,128 463,58 580,36 422,161"/>' +
+    '<polygon points="310,177 349,214 252,284 160,284"/>';
   window.FOOTX_fx = function (cls) {
-    return '<svg class="' + (cls || '') + '" viewBox="0 0 600 300" fill="currentColor" aria-hidden="true">' + fxShapes('fxm' + (uid++)) + '</svg>';
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 586 290" fill="currentColor" aria-hidden="true">' + FX + '</svg>';
   };
 
   // One jersey view. opts: side 'front' | 'side' | 'back', name, number, title.
