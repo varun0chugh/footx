@@ -153,6 +153,7 @@
   // opts: side 'front' | 'side' | 'back', name, number, title
   window.FOOTX_view = function (p, opts) {
     var r = p.render, title = esc(opts.title || p.name + ' jersey');
+    if (!p.finalDesign) return '<img class="jersey-svg jersey-img soon" src="' + p.hero + '" width="1120" height="1316" alt="' + esc(p.name) + ' jersey, coming soon" draggable="false">';
     if (!r) return window.FOOTX_jersey({ artwork: p.artwork, side: opts.side === 'back' ? 'back' : 'front', name: opts.name, number: opts.number, title: opts.title });
     if (opts.side !== 'back') return '<img class="jersey-svg jersey-img" src="' + r[opts.side || 'front'] + '" width="1416" height="1724" alt="' + title + '" draggable="false">';
     var id = 'v' + (uid++), name = (opts.name || '').toUpperCase(), num = opts.number;

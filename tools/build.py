@@ -59,60 +59,88 @@ def text_page(fn,title,eyebrow,h1,body,desc):
 </section>
 ''')
 
-page('index.html','FOOTX India | Custom football jerseys with your name and number','Official football jerseys from FOOTX India, the football YouTube channel. Add your name and number. Free delivery across India in 6 to 8 days.','home','''<section class="owner" aria-label="The FOOTX owner on the pitch in the Elite jersey">
+VIDEOS=[('3oLjjyVRNBA','Can You Pass a Football Academy Fitness Test?','10:44','165K'),('AelEekRfjWk','The Only Team That Can Beat Minerva FC in India?','11:15','103K'),
+  ('TgA2SV_LNcw','I Watched India\u2019s Most Successful Football Academy','20:51','103K'),('0h7EakBABqM','I Let Amazon & ChatGPT Pick My Football Studs Under ₹1000','6:36','73K')]  # views as of 30 Dec 2026
+VIDEO_LIST=''.join(f'''<li><a href="https://www.youtube.com/watch?v={i}" target="_blank" rel="noopener"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="v-t">{html.escape(t)}</span><span class="v-m">{v} views<br>{d}</span></a></li>''' for i,t,d,v in VIDEOS)
+
+page('index.html','FOOTX India | Custom football jerseys with your name and number','Official football jerseys from FOOTX India, the football YouTube channel. Add your name and number. Free delivery across India in 6 to 8 days.','home','''<section class="owner" aria-label="The Elite jersey">
   <div class="ow-photo" role="img" aria-label="The owner of FOOTX seen from behind on a football pitch, wearing the Elite jersey printed with ELITE and number 10"></div>
   <div class="ow-word" aria-hidden="true">FOOTX</div>
   <div class="ow-cut" aria-hidden="true"></div>
   <div class="ow-shade" aria-hidden="true"></div>
   <div class="ow-copy">
-    <span class="eyebrow">FOOTX India <i></i> Collection 01</span>
+    <span class="eyebrow">The Elite</span>
     <h1>Official<br>Jerseys</h1>
-    <div class="ow-cta"><a class="btn btn-primary" href="elite-jersey.html">Personalise <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-outline" href="shop.html">Shop all</a></div>
+    <div class="ow-cta"><a class="btn btn-primary" href="elite-jersey.html">Shop the Elite</a><a class="btn btn-outline" href="shop.html">All jerseys</a></div>
   </div>
 </section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><h2>The Elite</h2><p>Black and grey camo with a gold V-neck, the INDIA badge and the FX crest.</p><a class="text-link" href="elite-jersey.html">View jersey</a></div>
+    <div class="trio">
+      <figure class="reveal"><img src="assets/img/pitch-smile.webp" alt="The FOOTX owner smiling with arms crossed in the Elite jersey" width="1000" height="1333" loading="lazy"></figure>
+      <figure class="reveal"><img src="assets/img/pitch-front.webp" alt="The FOOTX owner pointing to the FX crest on the Elite jersey" width="900" height="1200" loading="lazy"></figure>
+      <figure class="reveal"><img src="assets/img/pitch-look.webp" alt="The FOOTX owner looking up in the Elite jersey" width="900" height="1200" loading="lazy"></figure>
+    </div>
+    <div class="details">
+      <figure class="reveal"><div><img src="assets/img/detail-crest.webp" alt="Close-up of the FX crest" width="846" height="1054" loading="lazy"></div><figcaption><b>FX crest</b><span>On the chest</span></figcaption></figure>
+      <figure class="reveal"><div><img src="assets/img/detail-india.webp" alt="Close-up of the INDIA badge" width="846" height="1054" loading="lazy"></div><figcaption><b>INDIA badge</b><span>In the tricolour</span></figcaption></figure>
+      <figure class="reveal"><div><img src="assets/img/detail-cuff.webp" alt="Close-up of the gold ribbed cuff" width="706" height="880" loading="lazy"></div><figcaption><b>Gold cuffs</b><span>Ribbed, to match the collar</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="maker-wrap">
+  <form class="container maker" id="maker" autocomplete="off">
+    <div class="mk-stage"><div id="mk-view"></div></div>
+    <div class="mk-copy">
+      <h2>Your name on the Elite</h2>
+      <p class="muted">Type a name and number to see them on the jersey.</p>
+      <div class="mk-fields">
+        <label>Name<input class="input" id="mk-name" maxlength="12" placeholder="ELITE" autocapitalize="characters" spellcheck="false"></label>
+        <label>Number<input class="input" id="mk-number" maxlength="2" inputmode="numeric" placeholder="10"></label>
+      </div>
+      <div class="mk-go"><div class="mk-price"><b id="mk-price"></b><span>with name and number</span></div><button class="btn btn-primary" type="submit">Choose your size</button></div>
+    </div>
+  </form>
+</section>
+
 <section class="runway" id="runway" aria-roledescription="carousel" aria-label="FOOTX jerseys">
   <div class="rw-stage" id="rw-stage" tabindex="0" aria-label="Jersey line-up. Use the arrow keys or drag to see the next jersey.">
     <div class="rw-floor" aria-hidden="true"></div>
     <div class="rw-line" id="rw-line"></div>
-    <div class="rw-copy">
-      <span class="eyebrow">[ 01 ] The range</span>
-      <h2 class="rw-title">Four<br>kits</h2>
-    </div>
+    <div class="rw-copy"><h2 class="rw-title">The<br>range</h2></div>
     <div class="rw-foot">
       <div class="rw-index"><div class="rw-roll" id="rw-roll"></div><span class="rw-of">/ 04</span></div>
       <div class="rw-meta"><div class="rw-name" id="rw-name">Elite</div><div class="rw-price" id="rw-price"></div></div>
-      <div class="rw-cta"><a class="btn btn-primary" id="rw-shop" href="elite-jersey.html">Personalise <span class="arr" aria-hidden="true">→</span></a>
+      <div class="rw-cta"><a class="btn btn-primary" id="rw-shop" href="elite-jersey.html"><span>Personalise</span></a>
         <div class="rw-arrows"><button class="round" type="button" id="rw-prev" aria-label="Previous jersey">←</button><button class="round" type="button" id="rw-next" aria-label="Next jersey">→</button></div></div>
     </div>
   </div>
   <aside class="rw-rail" id="rw-rail" aria-label="All jerseys"></aside>
 </section>
+
 <section class="section">
-  <div class="container">
-    <div class="section-head"><div><span class="eyebrow">[ 02 ] On the pitch</span><h2>The Elite</h2></div><a class="text-link" href="elite-jersey.html">View jersey</a></div>
-    <div class="photos">
-      <figure class="tall reveal"><img class="for-dark" src="assets/img/pitch-smile-dark.webp" alt="The FOOTX owner smiling with arms crossed in the Elite jersey" loading="lazy"><img class="for-light" src="assets/img/pitch-smile-light.webp" alt="The FOOTX owner smiling with arms crossed in the Elite jersey" loading="lazy"></figure>
-      <figure class="sq reveal"><img class="for-dark" src="assets/img/pitch-look-dark.webp" alt="The FOOTX owner looking up in the Elite jersey" loading="lazy"><img class="for-light" src="assets/img/pitch-look-light.webp" alt="The FOOTX owner looking up in the Elite jersey" loading="lazy"></figure>
-      <figure class="sq reveal"><img class="for-dark" src="assets/img/pitch-front-dark.webp" alt="The FOOTX owner pointing to the FX crest on the Elite jersey" loading="lazy"><img class="for-light" src="assets/img/pitch-front-light.webp" alt="The FOOTX owner pointing to the FX crest on the Elite jersey" loading="lazy"></figure>
-      <figure class="wide reveal"><img class="for-dark" src="assets/img/pitch-laugh-dark.webp" alt="The FOOTX owner laughing on the pitch in the Elite jersey" loading="lazy"><img class="for-light" src="assets/img/pitch-laugh-light.webp" alt="The FOOTX owner laughing on the pitch in the Elite jersey" loading="lazy"></figure>
-    </div>
-  </div>
-</section>
-<section class="section" style="padding-top:0">
-  <div class="container band reveal">
-    <div><span class="eyebrow">[ 03 ] Community</span><div class="big">20K<span>+</span></div><p class="muted">Football challenges, stud reviews and tournaments on YouTube.</p></div>
-    <div class="socials">
-      <a class="btn btn-primary" data-social="youtube" href="#" target="_blank" rel="noopener">YouTube <span class="arr" aria-hidden="true">↗</span></a>
-      <a class="btn btn-outline" data-social="instagram" href="#" target="_blank" rel="noopener">Instagram</a>
-      <a class="btn btn-outline" data-social="moj" href="#" target="_blank" rel="noopener">Moj</a>
+  <div class="container channel">
+    <a class="ch-photo reveal" data-social="youtube" href="#" target="_blank" rel="noopener"><img src="assets/img/pitch-wide.webp" alt="The FOOTX owner laughing on the pitch in the Elite jersey" width="1600" height="1050" loading="lazy"><span><b>23K+</b>subscribers on YouTube</span></a>
+    <div class="ch-list reveal">
+      <h2>From the channel</h2>
+      <ul>'''+VIDEO_LIST+'''</ul>
+      <div class="socials"><a class="btn btn-primary" data-social="youtube" href="#" target="_blank" rel="noopener">Watch on YouTube</a><a class="btn btn-outline" data-social="instagram" href="#" target="_blank" rel="noopener">Instagram</a><a class="btn btn-outline" data-social="moj" href="#" target="_blank" rel="noopener">Moj</a></div>
     </div>
   </div>
 </section>
 ''',ld({'@type':'Organization','@id':SITE+'#org','name':'FOOTX India','alternateName':['FOOTX','FootX'],'url':SITE,'logo':SITE+'assets/img/logo.svg','email':'footxindia26@gmail.com','sameAs':SOCIAL},
   {'@type':'WebSite','@id':SITE+'#site','name':'FOOTX India','alternateName':'FOOTX','url':SITE,'publisher':{'@id':SITE+'#org'}}))
 
-page('shop.html','Shop custom football jerseys | FOOTX India','Football jerseys from FOOTX India: Elite, Pro, Master and Goalkeeper. From ₹700, with your name and number if you like. Free delivery in India.','shop','''<section class="container page-hero"><span class="label">FOOTX India</span><h1>Jerseys</h1></section>
-<section class="container" style="padding:1.5rem 0 5rem"><div class="grid-products" id="product-grid"></div></section>
+page('shop.html','Shop custom football jerseys | FOOTX India','Football jerseys from FOOTX India: Elite, Pro, Master and Goalkeeper. From ₹700, with your name and number if you like. Free delivery in India.','shop','''<section class="container page-hero"><h1>Jerseys</h1></section>
+<section class="container" style="padding:1.5rem 0 4rem"><div class="grid-products" id="product-grid"></div></section>
+<section class="container"><ul class="promise">
+  <li><b>Free delivery</b><span>Anywhere in India, in 6 to 8 days</span></li>
+  <li><b>Printed for you</b><span>Your name and number, made to order</span></li>
+  <li><b>7-day exchanges</b><span>Free for any defect or printing error. <a href="exchange.html">See policy</a></span></li>
+</ul></section>
 ''')
 
 def inr(n): return '₹'+format(n,',')
@@ -147,7 +175,8 @@ page('cart.html','Cart · FOOTX','Your FOOTX cart.','cart','''<section class="co
 <section class="container" id="cart"></section>
 ''',index=False)
 
-text_page('about.html','About','About us','We are FOOTX India','''<p><strong>FOOTX India</strong> is a football YouTube channel with more than 20,000 subscribers. We make football challenge videos, review football boots and studs, collaborate with creators across the game, and host tournaments.</p>
+text_page('about.html','About','About us','We are FOOTX India','''<img class="prose-photo" src="assets/img/pitch-wide.webp" alt="The FOOTX owner on the pitch in the Elite jersey" width="1600" height="1050">
+<p><strong>FOOTX India</strong> is a football YouTube channel with more than 23,000 subscribers. We make football challenge videos, review football boots and studs, collaborate with creators across the game, and host tournaments.</p>
 <p>The FOOTX jersey started as the kit we wear in our own videos. Now it is yours too: every jersey is made to order and printed with your name and number, the way a real kit should be.</p>
 <h2>What we stand for</h2>
 <ul><li><strong>Test your game.</strong> Play harder, try the challenge, and enjoy the ball.</li><li><strong>Made for you.</strong> Every jersey is printed for one person only.</li><li><strong>Simple and fair.</strong> One clear price with free delivery across India.</li></ul>

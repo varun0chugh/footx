@@ -97,14 +97,44 @@
   function footer() {
     return '<footer class="site-footer"><div class="container">' +
       '<div class="footer-grid">' +
-      '<div><a class="brand" href="index.html">' + window.FOOTX_fx('brand-mark') + '<span class="brand-word">FOOTX</span></a>' +
-      '<p class="muted" style="margin-top:1.1rem;font-size:.9rem;max-width:20rem">Official jerseys of FOOTX India.</p></div>' +
-      '<div><h4>Shop</h4><ul>' + window.FOOTX_PRODUCTS.map(function (p) { return '<li><a href="' + url(p) + '">' + p.name + '</a></li>'; }).join('') + '</ul></div>' +
+      '<div class="footer-lead"><p>Official jerseys of<br>FOOTX India.</p><a class="footer-mail" href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a></div>' +
+      '<div><h4>Shop</h4><ul>' + window.FOOTX_PRODUCTS.map(function (p) { return '<li><a href="' + url(p) + '">' + p.name + (p.finalDesign ? '' : ' <small>Soon</small>') + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h4>Help</h4><ul><li><a href="shipping.html">Shipping</a></li><li><a href="exchange.html">Exchanges</a></li><li><a href="size-guide.html">Size guide</a></li><li><a href="contact.html">Contact</a></li></ul></div>' +
       '<div><h4>Follow</h4><ul><li><a href="' + CONFIG.youtube + '" target="_blank" rel="noopener">YouTube</a></li><li><a href="' + CONFIG.instagram + '" target="_blank" rel="noopener">Instagram</a></li><li><a href="' + CONFIG.moj + '" target="_blank" rel="noopener">Moj</a></li></ul></div>' +
       '</div>' +
-      '<div class="footer-bottom"><span>© ' + new Date().getFullYear() + ' FOOTX India</span><span><a href="privacy.html" style="color:inherit">Privacy</a> · <a href="terms.html" style="color:inherit">Terms</a></span></div>' +
+      '<div class="footer-word" aria-hidden="true">FOOTX</div>' +
+      '<div class="footer-bottom"><span>© ' + new Date().getFullYear() + ' FOOTX India</span><span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></span></div>' +
       '</div></footer>';
+  }
+
+  // On the homepage the header sits over the photo and turns solid once you scroll.
+  function initHeader() {
+    if (document.body.dataset.page !== 'home') return;
+    var h = $('.site-header');
+    function f() { h.classList.toggle('over', window.scrollY < 40 && !$('#nav-links').classList.contains('open')); }
+    window.addEventListener('scroll', f, { passive: true }); $('#menu-btn').addEventListener('click', f); f();
+  }
+
+  function cleanName(v) { return v.replace(/[^A-Za-z .'-]/g, '').slice(0, window.FOOTX_PRINT_RULES.nameMax); }
+  function cleanNumber(v) { v = v.replace(/\D/g, '').slice(0, 2); return v.length === 2 && v[0] === '0' ? v[1] : v; }
+
+  /* ---------- Homepage: try a name and number ---------- */
+  function initMaker() {
+    var root = $('#maker'); if (!root) return;
+    var p = window.FOOTX_findProduct('elite'), view = $('#mk-view'), n = $('#mk-name'), k = $('#mk-number');
+    function draw() {
+      view.innerHTML = window.FOOTX_view(p, { side: 'back', name: n.value.trim() || 'ELITE', number: k.value === '' ? '10' : k.value, title: 'Back of the Elite jersey with your name and number' });
+      window.FOOTX_fit(view);
+    }
+    n.addEventListener('input', function () { var v = cleanName(n.value); if (v !== n.value) n.value = v; draw(); });
+    k.addEventListener('input', function () { k.value = cleanNumber(k.value); draw(); });
+    root.addEventListener('submit', function (e) {
+      e.preventDefault();
+      Store.set('footx-draft', JSON.stringify({ name: n.value.trim(), number: k.value }));
+      location.href = url(p);
+    });
+    $('#mk-price').textContent = inr(p.printed);
+    draw();
   }
 
   function toast(html) {
@@ -128,12 +158,12 @@
     if (!el) return;
     el.innerHTML = window.FOOTX_PRODUCTS.map(function (p) {
       return '<a class="card reveal" href="' + url(p) + '">' +
-        '<div class="card-media">' + (p.finalDesign ? '' : '<span class="tag">Preview</span>') + j3d(p, { name: 'FOOTX', number: '10' }) + '</div>' +
+        '<div class="card-media">' + (p.finalDesign ? '' : '<span class="tag">Coming soon</span>') + j3d(p, { name: 'ELITE', number: '10' }) + '</div>' +
         '<div class="card-body"><div><h3>' + p.name + '</h3><p>' + p.tagline + '</p></div><div class="price">From ' + inr(p.plain) + '</div></div></a>';
     }).join('');
     $all('.card', el).forEach(function (c) {
       var m = $('.card-media', c), j = $('.j3d', c);
-      c.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') j.classList.add('is-back'); });
+      c.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch' && !$('.tag', c)) j.classList.add('is-back'); });
       c.addEventListener('pointerleave', function () { j.classList.remove('is-back'); });
       tilt(m);
     });
@@ -166,8 +196,8 @@
     }).join('');
     var ms = $all('.rw-m', line);
     if (rail) rail.innerHTML = P.map(function (p, i) {
-      return '<button class="rw-item" type="button" data-i="' + i + '">' + window.FOOTX_view(p, { side: 'back', name: 'FOOTX', number: String(i + 7) }) +
-        '<span><b>' + p.name + '</b><small>From ' + inr(p.plain) + '</small>' + (p.finalDesign ? '' : '<small class="pv">Preview design</small>') + '</span></button>';
+      return '<button class="rw-item" type="button" data-i="' + i + '">' + window.FOOTX_view(p, { side: 'back', name: 'ELITE', number: '10' }) +
+        '<span><b>' + p.name + '</b><small>' + (p.finalDesign ? 'From ' + inr(p.plain) : 'Coming soon') + '</small>' + '</span></button>';
     }).join('');
     var roll = $('#rw-roll');
     roll.innerHTML = '<div class="rw-roll-track">' + P.concat([P[0]]).map(function (_, i) { return '<div>' + ('0' + ((i % N) + 1)).slice(-2) + '</div>'; }).join('') + '</div>';
@@ -203,8 +233,8 @@
       if (a !== active) {
         active = a; var pr = P[a];
         $('#rw-name').textContent = pr.name;
-        $('#rw-price').textContent = inr(pr.printed) + ' printed · ' + inr(pr.plain) + ' plain';
-        $('#rw-shop').href = url(pr);
+        $('#rw-price').textContent = pr.finalDesign ? inr(pr.printed) + ' printed · ' + inr(pr.plain) + ' plain' : 'Coming soon';
+        $('#rw-shop').href = url(pr); $('#rw-shop span').textContent = pr.finalDesign ? 'Personalise' : 'View';
         if (rail) $all('.rw-item', rail).forEach(function (b) { b.setAttribute('aria-current', String(Number(b.dataset.i) === a)); });
       }
     }
@@ -267,6 +297,15 @@
     var root = $('#product'); if (!root) return;
     var p = window.FOOTX_findProduct(root.dataset.id) || window.FOOTX_PRODUCTS[0];
     var R = window.FOOTX_PRINT_RULES;
+    if (!p.finalDesign) {
+      root.classList.add('is-soon');
+      root.innerHTML = '<div class="stage"><div class="stage-main">' + window.FOOTX_view(p, {}) + '</div></div>' +
+        '<div class="buy"><span class="label">Coming soon</span><h1>' + p.name + ' Jersey</h1><div class="price-big" id="price">' + inr(p.printed) + '</div>' +
+        '<p class="muted">With your name and number. ' + inr(p.plain) + ' plain.</p>' +
+        '<p>The design is on its way. Follow FOOTX India to see it first.</p>' +
+        '<div class="buy-row"><a class="btn btn-primary" href="' + CONFIG.instagram + '" target="_blank" rel="noopener">Follow on Instagram</a><a class="btn btn-outline" href="elite-jersey.html">See the Elite</a></div></div>';
+      return;
+    }
     var photos = (p.render ? [{ src: p.render.side, alt: p.name + ' jersey, side view', cut: true }] : []).concat(p.photos);
     var state = { size: null, printed: true, name: '', number: '', qty: 1, photo: -1, back: true };
 
@@ -275,7 +314,6 @@
       '<div class="stage-switch" id="switch"><button type="button" data-side="front" aria-pressed="false">Front</button><button type="button" data-side="back" aria-pressed="true">Back</button></div></div>' +
       (photos.length ? '<div class="thumbs" id="thumbs"><button class="thumb" type="button" data-photo="-1" aria-pressed="true" aria-label="Jersey view">' + window.FOOTX_view(p, { side: 'front' }) + '</button>' +
         photos.map(function (ph, i) { return '<button class="thumb" type="button" data-photo="' + i + '" aria-pressed="false" aria-label="' + esc(ph.alt) + '"><img' + (ph.cut ? ' class="cut"' : '') + ' src="' + ph.src + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') +
-      (p.finalDesign ? '' : '<p class="note">Preview of the ' + p.name + ' colourway. Final design coming soon.</p>') +
       '</div>' +
       '<div class="buy"><span class="label">FOOTX India</span><h1>' + p.name + ' Jersey</h1>' +
       '<div class="price-big" id="price"></div><p class="muted" style="font-size:.88rem;margin:0">Free delivery · 6 to 8 days</p>' +
@@ -319,7 +357,10 @@
       face.innerHTML = window.FOOTX_view(p, { side: 'back', name: state.printed ? (state.name || 'YOUR NAME') : '', number: state.printed ? (state.number === '' ? '10' : state.number) : '', title: p.name + ' jersey, back' });
       window.FOOTX_fit(face);
     }
-    function drawPrice() { $('#price').textContent = inr((state.printed ? p.printed : p.plain) * state.qty); }
+    function drawPrice() {
+      var t = inr((state.printed ? p.printed : p.plain) * state.qty);
+      $('#price').textContent = t; if ($('#bar-price')) $('#bar-price').textContent = t;
+    }
 
     $('#switch').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSide(b.dataset.side === 'back'); });
     if ($('#thumbs')) $('#thumbs').addEventListener('click', function (e) { var b = e.target.closest('.thumb'); if (b) showPhoto(Number(b.dataset.photo)); });
@@ -331,13 +372,12 @@
       drawBack(); drawPrice();
     });
     $('#in-name').addEventListener('input', function (e) {
-      var v = e.target.value.replace(/[^A-Za-z .'-]/g, '').slice(0, R.nameMax);
+      var v = cleanName(e.target.value);
       if (v !== e.target.value) e.target.value = v;
       state.name = v.trim(); drawBack(); if (!state.back || state.photo >= 0) setSide(true);
     });
     $('#in-number').addEventListener('input', function (e) {
-      var v = e.target.value.replace(/\D/g, '').slice(0, 2);
-      if (v.length === 2 && v[0] === '0') v = v[1];
+      var v = cleanNumber(e.target.value);
       e.target.value = v; state.number = v; drawBack(); if (!state.back || state.photo >= 0) setSide(true);
     });
     $('#sizes').addEventListener('click', function (e) {
@@ -356,7 +396,19 @@
       Cart.add({ id: p.id, size: state.size, printed: state.printed, name: state.printed ? state.name.toUpperCase() : '', number: state.printed ? state.number : '', qty: state.qty });
       toast(p.name + ' Jersey, size ' + state.size + ', added. <a href="cart.html">View cart</a>');
     });
+    // Name and number typed on the homepage
+    var draft = null; try { draft = JSON.parse(Store.get('footx-draft') || 'null'); } catch (e) {}
+    if (draft) { state.name = cleanName(draft.name || ''); state.number = cleanNumber(draft.number || ''); $('#in-name').value = state.name; $('#in-number').value = state.number; Store.set('footx-draft', 'null'); }
     drawBack(); drawPrice();
+
+    // Phones: keep the price and button in reach while the main one is off screen
+    var bar = document.createElement('div'); bar.className = 'buybar';
+    bar.innerHTML = '<div><b>' + p.name + ' Jersey</b><span id="bar-price"></span></div><button class="btn btn-primary" type="button">Add to cart</button>';
+    document.body.appendChild(bar);
+    $('button', bar).addEventListener('click', function () { $('#add').click(); if ($('#add-msg').textContent) $('#sizes').scrollIntoView({ block: 'center' }); });
+    function place() { bar.classList.toggle('show', window.scrollY > 120 && $('#add').getBoundingClientRect().top > window.innerHeight - 20); }
+    window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place);
+    drawPrice();
   }
 
   /* ---------- Cart page ---------- */
@@ -429,6 +481,8 @@
     $all('[data-email]').forEach(function (a) { a.href = 'mailto:' + CONFIG.email; a.textContent = CONFIG.email; });
     $all('[data-social]').forEach(function (a) { a.href = CONFIG[a.dataset.social]; });
     $all('[data-fx]').forEach(function (el) { el.outerHTML = window.FOOTX_fx(el.className); });
+    initHeader();
+    initMaker();
     initRunway();
     renderGrid($('#product-grid'));
     initProduct();
