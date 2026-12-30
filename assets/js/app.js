@@ -127,8 +127,10 @@
     }
   }
   function initDepth() {
-    var o = $('.owner'); if (!o || calm) return;
-    depth(o, true); depth($('.maker-wrap')); $all('.launch-stage').forEach(function (l) { depth(l); });
+    if (calm) return;
+    $all('.launch-stage').forEach(function (l) { depth(l); });
+    var o = $('.owner'); if (!o) return;
+    depth(o, true); depth($('.maker-wrap'));
     var q = 0;
     window.addEventListener('scroll', function () {
       if (!q) q = requestAnimationFrame(function () { q = 0; o.style.setProperty('--ds', Math.min(1, Math.max(0, window.scrollY / o.offsetHeight)).toFixed(4)); });

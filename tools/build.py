@@ -67,6 +67,20 @@ VIDEOS=[('3oLjjyVRNBA','Can You Pass a Football Academy Fitness Test?','10:44','
   ('TgA2SV_LNcw','I Watched India\u2019s Most Successful Football Academy','20:51','103K'),('0h7EakBABqM','I Let Amazon & ChatGPT Pick My Football Studs Under ₹1000','6:36','73K')]  # views as of 30 Dec 2026
 VIDEO_LIST=''.join(f'''<li><a href="https://www.youtube.com/watch?v={i}" target="_blank" rel="noopener"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="v-t">{html.escape(t)}</span><span class="v-m">{v} views<br>{d}</span></a></li>''' for i,t,d,v in VIDEOS)
 
+# Shown at the bottom of the homepage and the shop page
+LAUNCHES='''<section class="section launches" id="upcoming">
+  <div class="container">
+    <div class="section-head reveal"><h2>Upcoming launches</h2><p>What we are making next.</p><a class="text-link" data-social="instagram" href="#" target="_blank" rel="noopener">Follow on Instagram</a></div>
+    <div class="launch-grid">
+      <article class="launch reveal"><div class="launch-stage"><img class="l-back" src="assets/img/next-megafx-back.webp" alt="Mega FX jersey, back" width="900" height="1008" loading="lazy"><img class="l-front" src="assets/img/next-megafx-front.webp" alt="Mega FX jersey, front, with an oversized FX crest outlined in gold" width="900" height="1008" loading="lazy"></div>
+        <div class="launch-copy"><div><h3>Mega FX</h3><p>Graphite jersey with an oversized FX crest in metallic gold.</p></div><span class="chip">Coming soon</span></div></article>
+      <article class="launch reveal"><div class="launch-stage"><img class="l-back" src="assets/img/next-contour-back.webp" alt="Contour hoodie, back, with the FOOTX name" width="900" height="1061" loading="lazy"><img class="l-front" src="assets/img/next-contour-front.webp" alt="Contour hoodie, front, with gold contour lines and the FX crest" width="900" height="1061" loading="lazy"></div>
+        <div class="launch-copy"><div><h3>Contour hoodie</h3><p>Black hoodie with silver map lines and a metallic gold ridge.</p></div><span class="chip">Coming soon</span></div></article>
+    </div>
+  </div>
+</section>
+'''
+
 page('index.html','FOOTX India | Custom football jerseys with your name and number','Official football jerseys from FOOTX India, the football YouTube channel. Add your name and number. Free delivery across India in 6 to 8 days.','home','''<section class="owner" aria-label="The Elite jersey">
   <div class="ow-photo" role="img" aria-label="The owner of FOOTX seen from behind on a football pitch, wearing the Elite jersey printed with ELITE and number 10"></div>
   <div class="ow-word" aria-hidden="true">FOOTX</div>
@@ -121,18 +135,7 @@ page('index.html','FOOTX India | Custom football jerseys with your name and numb
   </div>
 </section>
 
-<section class="section launches" id="upcoming">
-  <div class="container">
-    <div class="section-head reveal"><h2>Upcoming launches</h2><p>What we are making next.</p><a class="text-link" data-social="instagram" href="#" target="_blank" rel="noopener">Follow on Instagram</a></div>
-    <div class="launch-grid">
-      <article class="launch reveal"><div class="launch-stage"><img class="l-back" src="assets/img/next-megafx-back.webp" alt="Mega FX jersey, back" width="900" height="1008" loading="lazy"><img class="l-front" src="assets/img/next-megafx-front.webp" alt="Mega FX jersey, front, with an oversized FX crest outlined in gold" width="900" height="1008" loading="lazy"></div>
-        <div class="launch-copy"><div><h3>Mega FX</h3><p>Graphite jersey with an oversized FX crest in metallic gold.</p></div><span class="chip">Coming soon</span></div></article>
-      <article class="launch reveal"><div class="launch-stage"><img class="l-back" src="assets/img/next-contour-back.webp" alt="Contour hoodie, back, with the FOOTX name" width="900" height="1061" loading="lazy"><img class="l-front" src="assets/img/next-contour-front.webp" alt="Contour hoodie, front, with gold contour lines and the FX crest" width="900" height="1061" loading="lazy"></div>
-        <div class="launch-copy"><div><h3>Contour hoodie</h3><p>Black hoodie with silver map lines and a metallic gold ridge.</p></div><span class="chip">Coming soon</span></div></article>
-    </div>
-  </div>
-</section>
-''',ld({'@type':'Organization','@id':SITE+'#org','name':'FOOTX India','alternateName':['FOOTX','FootX'],'url':SITE,'logo':SITE+'assets/img/logo.svg','email':'footxindia26@gmail.com','sameAs':SOCIAL},
+'''+LAUNCHES,ld({'@type':'Organization','@id':SITE+'#org','name':'FOOTX India','alternateName':['FOOTX','FootX'],'url':SITE,'logo':SITE+'assets/img/logo.svg','email':'footxindia26@gmail.com','sameAs':SOCIAL},
   {'@type':'WebSite','@id':SITE+'#site','name':'FOOTX India','alternateName':'FOOTX','url':SITE,'publisher':{'@id':SITE+'#org'}}))
 
 page('shop.html','Shop custom football jerseys | FOOTX India','Football jerseys from FOOTX India: Elite, Pro and Goalkeeper. From ₹699, with your name and number if you like. Free delivery in India.','shop','''<section class="container page-hero"><h1>Jerseys</h1></section>
@@ -142,7 +145,7 @@ page('shop.html','Shop custom football jerseys | FOOTX India','Football jerseys 
   <li><b>Printed for you</b><span>Your name and number, up to 12 letters and 0 to 99</span></li>
   <li><b>No returns or exchanges</b><span>Every jersey is made to order. Damaged or misprinted ones are replaced free. <a href="exchange.html">See policy</a></span></li>
 </ul></section>
-''')
+'''+LAUNCHES)
 
 def inr(n): return '₹'+format(n,',')
 for p in PRODUCTS:
