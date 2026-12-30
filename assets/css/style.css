@@ -366,12 +366,12 @@ p { margin: 0 0 1em; }
 .owner { position: relative; overflow: hidden; container-type: size; height: calc(100svh - 66px); min-height: 540px; max-height: 1080px; background: var(--bg); --photo: url(../img/owner-hero-dark.webp); --cut: url(../img/owner-cut-dark.webp); }
 [data-theme='light'] .owner { --photo: url(../img/owner-hero-light.webp); --cut: url(../img/owner-cut-light.webp); }
 .ow-photo, .ow-cut { --w: max(100cqw, 134cqh); position: absolute; width: var(--w); aspect-ratio: 4 / 3; background-size: 100% 100%;
-  left: min(0px, max(100cqw - var(--w), 50cqw - var(--w) * .43)); top: max(100cqh - var(--w) * .75, var(--w) * -.06); }
+  left: min(0px, max(100cqw - var(--w), 50cqw - var(--w) * .386)); top: max(100cqh - var(--w) * .75, var(--w) * -.06); }
 .ow-photo { background-image: var(--photo); }
 .ow-cut { background-image: var(--cut); }
-.ow-word { position: absolute; left: 0; right: 0; top: calc(max(100cqh - max(100cqw, 134cqh) * .75, max(100cqw, 134cqh) * -.06) + max(100cqw, 134cqh) * .125); text-align: center; white-space: nowrap; font: 400 17.6cqw/.8 var(--font-display); letter-spacing: -.01em; color: #ecebe6; }
+.ow-word { position: absolute; left: 0; right: 0; top: calc(max(100cqh - max(100cqw, 134cqh) * .75, max(100cqw, 134cqh) * -.06) + max(100cqw, 134cqh) * .083); text-align: center; white-space: nowrap; font: 400 17.6cqw/.8 var(--font-display); letter-spacing: -.01em; color: #ecebe6; }
 [data-theme='light'] .ow-word { color: #16191f; }
-.ow-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--bg) 70%, transparent) 84%, var(--bg) 100%), linear-gradient(90deg, color-mix(in srgb, var(--bg) 45%, transparent), transparent 24%, transparent 55%, color-mix(in srgb, var(--bg) 55%, transparent)); }
+.ow-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 66%, color-mix(in srgb, var(--bg) 62%, transparent) 90%, var(--bg) 100%), linear-gradient(90deg, color-mix(in srgb, var(--bg) 45%, transparent), transparent 24%, transparent 55%, color-mix(in srgb, var(--bg) 55%, transparent)); }
 .ow-copy { position: absolute; left: 61%; right: clamp(1.25rem, 3.4vw, 3rem); bottom: clamp(2rem, 9cqh, 5rem); }
 .ow-copy h1 { font-size: clamp(1.9rem, 3.7vw, 3.6rem); line-height: 1.06; margin: 0 0 1.6rem; }
 .ow-copy .eyebrow { color: var(--text); }
