@@ -13,7 +13,7 @@ window.FOOTX_PRODUCTS = [
     name: 'Elite',
     tagline: 'The original FOOTX camo.',
     printed: 799,
-    plain: 699,
+    plain: 749,
     finalDesign: true,
     render: {
       front: 'assets/img/elite-front.webp',
@@ -67,8 +67,8 @@ window.FOOTX_PRODUCTS = [
     hero: 'assets/img/hero-goalkeeper.webp',
     name: 'Goalkeeper',
     tagline: 'Full sleeves, full colour.',
-    printed: 999,
-    plain: 899,
+    printed: 849,
+    plain: 799,
     finalDesign: true,
     render: {
       front: 'assets/img/goalkeeper-front.webp',

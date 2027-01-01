@@ -386,12 +386,12 @@
       '<div class="print-fields" id="print-fields" style="margin-top:.6rem"><div class="row-2">' +
       '<input class="input" id="in-name" maxlength="' + R.nameMax + '" placeholder="Name" autocomplete="off" aria-label="Name to print">' +
       '<input class="input" id="in-number" inputmode="numeric" maxlength="2" placeholder="Number" autocomplete="off" aria-label="Number to print"></div>' +
-      '<p class="note">Up to ' + R.nameMax + ' letters and a number from 0 to ' + R.numberMax + '. Printed exactly as typed.</p></div></div>' +
+      '<p class="note">Up to ' + R.nameMax + ' letters and a number from 0 to ' + R.numberMax + '. Printed exactly as typed.</p><p class="err" id="err-print"></p></div></div>' +
       '<div class="field"><div class="field-head"><span>Size</span><a href="size-guide.html">Size guide</a></div><div class="sizes" id="sizes">' +
-      window.FOOTX_SIZES.map(function (s) { return '<button class="opt" type="button" data-size="' + s + '" aria-pressed="false">' + s + '<small>' + window.FOOTX_CHEST[s] + '″</small></button>'; }).join('') + '</div><p class="note">Fits chest, in inches. Between two sizes? Choose the larger one.</p></div>' +
+      window.FOOTX_SIZES.map(function (s) { return '<button class="opt" type="button" data-size="' + s + '" aria-pressed="false">' + s + '<small>' + window.FOOTX_CHEST[s] + '″</small></button>'; }).join('') + '</div><p class="note">Fits chest, in inches. Between two sizes? Choose the larger one.</p><p class="err" id="err-size"></p></div>' +
       madeToOrder() +
       '<div class="buy-row"><div class="qty"><button type="button" id="qty-minus" aria-label="Decrease quantity">−</button><input id="qty" value="1" aria-label="Quantity" readonly><button type="button" id="qty-plus" aria-label="Increase quantity">+</button></div>' +
-      '<button class="btn btn-primary" id="add" type="button">Add to cart</button></div><p class="note" id="add-msg" role="alert"></p>' +
+      '<button class="btn btn-primary" id="add" type="button">Add to cart</button></div><div class="alert err-box" id="add-msg" role="alert"></div>' +
       '<div class="facts">' +
       '<details open><summary>Details</summary><ul>' + p.details.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul></details>' +
       '<details><summary>Delivery</summary><p>Made to order and delivered free anywhere in India in 6 to 8 days. Prepaid orders only: UPI, cards and netbanking.</p></details>' +
@@ -427,6 +427,22 @@
       $('#price').textContent = t; if ($('#bar-price')) $('#bar-price').textContent = t;
     }
 
+    // What is still missing: said next to each field and again under the button. Returns the first field to fix.
+    var tried = false;
+    function check() {
+      var noName = state.printed && !state.name, noNum = state.printed && state.number === '', noSize = !state.size;
+      var print = noName && noNum ? 'enter the name and number to print' : noName ? 'enter the name to print' : noNum ? 'enter the number to print' : '';
+      $('#in-name').setAttribute('aria-invalid', String(noName)); $('#in-number').setAttribute('aria-invalid', String(noNum));
+      $('#sizes').classList.toggle('bad', noSize);
+      $('#err-print').textContent = print ? 'Please ' + print + '.' : '';
+      $('#err-size').textContent = noSize ? 'Please choose a size.' : '';
+      var todo = [print, noSize ? 'choose a size' : ''].filter(Boolean).join(' and ');
+      $('#add-msg').innerHTML = todo ? '<b>Not added yet. Please ' + todo + '.</b>' + (print ? '<span>Don’t want printing? <button class="link-btn" type="button" id="go-plain">Choose Plain, ' + inr(p.plain) + '</button></span>' : '') : '';
+      return noName ? $('#in-name') : noNum ? $('#in-number') : noSize ? $('#sizes') : null;
+    }
+    function recheck() { if (tried) check(); }
+    $('#add-msg').addEventListener('click', function (e) { if (e.target.id === 'go-plain') $('#print-opts [data-printed="0"]').click(); });
+
     $('#switch').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSide(b.dataset.side === 'back'); });
     if ($('#thumbs')) $('#thumbs').addEventListener('click', function (e) { var b = e.target.closest('.thumb'); if (b) showPhoto(Number(b.dataset.photo)); });
     $('#print-opts').addEventListener('click', function (e) {
@@ -434,30 +450,34 @@
       state.printed = b.dataset.printed === '1';
       $all('#print-opts .opt').forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); });
       $('#print-fields').hidden = !state.printed;
-      drawBack(); drawPrice();
+      drawBack(); drawPrice(); recheck();
     });
     $('#in-name').addEventListener('input', function (e) {
       var v = cleanName(e.target.value);
       if (v !== e.target.value) e.target.value = v;
-      state.name = v.trim(); drawBack(); if (!state.back || state.photo >= 0) setSide(true);
+      state.name = v.trim(); recheck(); drawBack(); if (!state.back || state.photo >= 0) setSide(true);
     });
     $('#in-number').addEventListener('input', function (e) {
       var v = cleanNumber(e.target.value);
-      e.target.value = v; state.number = v; drawBack(); if (!state.back || state.photo >= 0) setSide(true);
+      e.target.value = v; state.number = v; recheck(); drawBack(); if (!state.back || state.photo >= 0) setSide(true);
     });
     $('#sizes').addEventListener('click', function (e) {
       var b = e.target.closest('.opt'); if (!b) return;
       state.size = b.dataset.size;
       $all('#sizes .opt').forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); });
-      $('#add-msg').textContent = '';
+      recheck();
     });
     $('#qty-minus').addEventListener('click', function () { state.qty = Math.max(1, state.qty - 1); $('#qty').value = state.qty; drawPrice(); });
     $('#qty-plus').addEventListener('click', function () { state.qty = Math.min(10, state.qty + 1); $('#qty').value = state.qty; drawPrice(); });
     $('#add').addEventListener('click', function () {
-      var msg = $('#add-msg');
-      if (!state.size) { msg.textContent = 'Please choose a size.'; return; }
-      if (state.printed && (!state.name || state.number === '')) { msg.textContent = 'Enter the name and number to print, or choose Plain.'; return; }
-      msg.textContent = '';
+      tried = true;
+      var first = check();
+      if (first) {
+        first.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        if (first.tagName === 'INPUT') first.focus({ preventScroll: true });
+        return;
+      }
+      tried = false;
       Cart.add({ id: p.id, size: state.size, printed: state.printed, name: state.printed ? state.name.toUpperCase() : '', number: state.printed ? state.number : '', qty: state.qty });
       toast('<span>' + p.name + ' Jersey, size ' + state.size + ', added<small>Made to order: no returns or exchanges</small></span><a href="cart.html">View cart</a>');
     });
@@ -470,7 +490,7 @@
     var bar = document.createElement('div'); bar.className = 'buybar';
     bar.innerHTML = '<div><b>' + p.name + ' Jersey</b><span id="bar-price"></span></div><button class="btn btn-primary" type="button">Add to cart</button>';
     document.body.appendChild(bar);
-    $('button', bar).addEventListener('click', function () { $('#add').click(); if ($('#add-msg').textContent) $('#sizes').scrollIntoView({ block: 'center' }); });
+    $('button', bar).addEventListener('click', function () { $('#add').click(); });
     function place() { bar.classList.toggle('show', window.scrollY > 120 && $('#add').getBoundingClientRect().top > window.innerHeight - 20); }
     window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place);
     drawPrice();
@@ -487,7 +507,9 @@
       }
       var anyPrinted = items.some(function (i) { return i.printed; });
       var total = Cart.total();
-      root.innerHTML = '<div class="cart-layout"><div>' +
+      var soon = !CONFIG.paymentsLive;
+      root.innerHTML = (soon ? '<div class="alert soon-box"><b>Online payment opens soon</b><span>You can’t place an order yet. Your cart stays saved on this device. <a href="' + CONFIG.instagram + '" target="_blank" rel="noopener">Follow us on Instagram</a> to know when orders open.</span></div>' : '') +
+        '<div class="cart-layout"><div>' +
         items.map(function (i, idx) {
           var p = window.FOOTX_findProduct(i.id); if (!p) return '';
           return '<div class="cart-item"><div class="thumbbox">' + window.FOOTX_view(p, { side: i.printed ? 'back' : 'front', name: i.name, number: i.number, title: p.name + ' jersey' }) + '</div>' +
@@ -512,8 +534,8 @@
         madeToOrder(true) +
         (anyPrinted ? '<label class="check"><input type="checkbox" id="spell-ok"> <span>I have checked the spelling of the name and number. Spelling mistakes cannot be exchanged.</span></label>' : '') +
         '<label class="check"><input type="checkbox" id="terms-ok"> <span>I understand my order is non-refundable and non-exchangeable because it is made to order. I agree to the <a href="terms.html">terms</a> and <a href="exchange.html">policy</a>.</span></label>' +
-        '<button class="btn btn-primary btn-block" id="pay" type="button">Pay ' + inr(total) + '</button>' +
-        '<p class="note" id="pay-msg" role="alert"></p>' +
+        '<button class="btn btn-primary btn-block" id="pay" type="button">' + (soon ? 'Payment opens soon' : 'Pay ' + inr(total)) + '</button>' +
+        '<div class="alert' + (soon ? ' soon-box' : ' err-box') + '" id="pay-msg" role="alert"></div>' +
         '<p class="note">Prepaid: UPI, cards, netbanking.</p>' +
         '</aside></div>';
 
@@ -523,18 +545,18 @@
       });
       $('#pay').addEventListener('click', function () {
         var form = $('#checkout'), msg = $('#pay-msg');
+        if (soon) { msg.innerHTML = '<b>Online payment will be active soon.</b><span>No order was placed and nothing was charged. Your cart stays saved on this device.</span>'; return; }
         if (!form.checkValidity()) { form.reportValidity(); msg.textContent = 'Please fill in all delivery details.'; return; }
         if (anyPrinted && !$('#spell-ok').checked) { msg.textContent = 'Please confirm the spelling of the name and number.'; return; }
         if (!$('#terms-ok').checked) { msg.textContent = 'Please confirm the made to order terms.'; return; }
-        if (!CONFIG.paymentsLive) { msg.textContent = 'Online payment opens soon.'; return; }
-        msg.textContent = 'Opening secure payment…';
+        msg.className = 'alert'; msg.textContent = 'Opening secure payment…';
         var btn = this, customer = {}; btn.disabled = true;
         $all('[name]', form).forEach(function (f) { customer[f.name] = f.value.trim(); });
         fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: Cart.read(), customer: customer }) })
           .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); })
           .then(function (d) { return loadScript('https://sdk.cashfree.com/js/v3/cashfree.js').then(function () { return window.Cashfree({ mode: d.mode }).checkout({ paymentSessionId: d.session, redirectTarget: '_self' }); }); })
           .then(function (r) { if (r && r.error) throw new Error(r.error.message); })
-          .catch(function (e) { btn.disabled = false; msg.textContent = (e && e.message) || 'Payment could not be opened. Please try again.'; });
+          .catch(function (e) { btn.disabled = false; msg.className = 'alert err-box'; msg.textContent = (e && e.message) || 'Payment could not be opened. Please try again.'; });
       });
     }
     render();

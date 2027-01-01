@@ -12,6 +12,7 @@ html, body { background: #08080a; }
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.18);
   --accent: #c9a24a;
+  --danger: #ff9a8d;
   --btn-bg: #ecebe6;
   --btn-fg: #08080a;
   --radius: 6px;
@@ -31,6 +32,7 @@ html, body { background: #08080a; }
   --line: rgba(22, 25, 31, 0.09);
   --line-strong: rgba(22, 25, 31, 0.2);
   --accent: #9a7420;
+  --danger: #b3261e;
   --btn-bg: #16191f;
   --btn-fg: #ffffff;
   color-scheme: light;
@@ -574,3 +576,15 @@ h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); }
   .link-btn { padding: .6rem 0; margin-top: 0; }
   .check input { width: 22px; height: 22px; }
 }
+
+/* Messages: what is missing before a jersey can be added, and that payment is not open yet */
+.err { margin: .6rem 0 0; font-size: .9rem; font-weight: 500; color: var(--danger); }
+.err:empty, .alert:empty { display: none; }
+.input[aria-invalid='true'] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.sizes.bad .opt { border-color: var(--danger); }
+.alert { --c: var(--accent); margin: 1rem 0 0; padding: .95rem 1.05rem; border-radius: var(--radius); border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 11%, transparent); font-size: .95rem; line-height: 1.5; }
+.err-box { --c: var(--danger); }
+.alert b { display: block; font-weight: 600; }
+.alert .link-btn { margin: 0; color: var(--text); font-size: inherit; }
+#cart > .soon-box { margin: 0 0 2rem; padding: 1.15rem 1.3rem; }
+#cart > .soon-box b { font-size: 1.1rem; }

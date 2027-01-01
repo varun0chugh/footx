@@ -141,7 +141,7 @@ page('index.html','FOOTX India | Custom football jerseys with your name and numb
 '''+LAUNCHES,ld({'@type':'Organization','@id':SITE+'#org','name':'FOOTX India','alternateName':['FOOTX','FootX'],'url':SITE,'logo':SITE+'assets/img/logo.svg','email':'footxindia26@gmail.com','sameAs':SOCIAL},
   {'@type':'WebSite','@id':SITE+'#site','name':'FOOTX India','alternateName':'FOOTX','url':SITE,'publisher':{'@id':SITE+'#org'}}))
 
-page('shop.html','Shop custom football jerseys | FOOTX India','Football jerseys from FOOTX India: Elite, Pro and Goalkeeper. From ₹699, with your name and number if you like. Free delivery in India.','shop','''<section class="container page-hero"><h1>Jerseys</h1></section>
+page('shop.html','Shop custom football jerseys | FOOTX India','Football jerseys from FOOTX India: Elite, Pro and Goalkeeper. From ₹'+str(min(p['plain'] for p in PRODUCTS))+', with your name and number if you like. Free delivery in India.','shop','''<section class="container page-hero"><h1>Jerseys</h1></section>
 <section class="container" style="padding:1.5rem 0 4rem"><div class="grid-products" id="product-grid"></div></section>
 <section class="container"><ul class="promise">
   <li><b>Free delivery</b><span>Anywhere in India, in 6 to 8 days</span></li>

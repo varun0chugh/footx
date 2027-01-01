@@ -30,26 +30,26 @@ function pay(env, id, amount, { secret = 'secret', type = 'PAYMENT_SUCCESS_WEBHO
 test('a paid order reaches both shop inboxes and the buyer, once', async () => {
   const t = setup(), r = await buy(t.env, { items, customer }), d = await r.json();
   assert.equal(r.status, 200); assert.equal(d.session, 'sess'); assert.equal(d.mode, 'sandbox');
-  assert.equal(t.calls[0].body.order_amount, 799 * 2 + 899); // two printed Elite, one plain Goalkeeper
+  assert.equal(t.calls[0].body.order_amount, 799 * 2 + 799); // two printed Elite, one plain Goalkeeper
   assert.equal(t.mails().length, 0); // nothing is emailed before payment
-  assert.equal((await pay(t.env, d.id, 2497)).status, 200);
-  assert.equal((await pay(t.env, d.id, 2497)).status, 200); // Cashfree can repeat its message
+  assert.equal((await pay(t.env, d.id, 2397)).status, 200);
+  assert.equal((await pay(t.env, d.id, 2397)).status, 200); // Cashfree can repeat its message
   const [shop, buyer] = t.mails(); assert.equal(t.mails().length, 2);
   assert.deepEqual(shop.body.to, ['owner@example.com', 'manager@example.com']); assert.equal(shop.body.reply_to, 'buyer@example.com');
-  assert.match(shop.body.subject, /3 jerseys, ₹2,497/); assert.match(shop.body.text, /Elite jersey, size L, qty 2, name ASHA, number 7/); assert.match(shop.body.text, /Goalkeeper jersey, size M, qty 1, plain/);
+  assert.match(shop.body.subject, /3 jerseys, ₹2,397/); assert.match(shop.body.text, /Elite jersey, size L, qty 2, name ASHA, number 7/); assert.match(shop.body.text, /Goalkeeper jersey, size M, qty 1, plain/);
   assert.match(shop.body.text, /9876543210/); assert.ok(!shop.body.html.includes('<b>Rao')); assert.deepEqual(buyer.body.to, ['buyer@example.com']);
 });
 test('a forged or changed payment message is refused', async () => {
   const t = setup(), d = await (await buy(t.env, { items, customer })).json();
-  assert.equal((await pay(t.env, d.id, 2497, { secret: 'wrong' })).status, 401);
+  assert.equal((await pay(t.env, d.id, 2397, { secret: 'wrong' })).status, 401);
   assert.equal((await pay(t.env, d.id, 1)).status, 400);
-  assert.equal((await pay(t.env, d.id, 2497, { type: 'PAYMENT_FAILED_WEBHOOK' })).status, 200);
+  assert.equal((await pay(t.env, d.id, 2397, { type: 'PAYMENT_FAILED_WEBHOOK' })).status, 200);
   assert.equal(t.mails().length, 0);
 });
 test('a failed email is tried again', async () => {
   const t = setup(), d = await (await buy(t.env, { items, customer })).json();
-  t.state.emailOk = false; assert.equal((await pay(t.env, d.id, 2497)).status, 500);
-  t.state.emailOk = true; assert.equal((await pay(t.env, d.id, 2497)).status, 200);
+  t.state.emailOk = false; assert.equal((await pay(t.env, d.id, 2397)).status, 500);
+  t.state.emailOk = true; assert.equal((await pay(t.env, d.id, 2397)).status, 200);
   assert.equal(t.mails().length, 3);
 });
 test('bad carts are refused', async () => {
