@@ -35,6 +35,8 @@ Never put keys or private email addresses in this repository.
 
 Cloudflare dashboard → Workers & Pages → Create application → continue to Pages → Import an existing Git repository → this repo. Framework preset: None. Build command: `exit 0`. Use the Pages form, not the Workers one that asks for a deploy command. Output directory: `/`.
 
+Every push to `main` should then go live by itself within a couple of minutes. If it does not, check in the Pages project that Settings → Build → Branch control has automatic production deployments on, and that the Cloudflare app on GitHub can access this repository.
+
 ## Local preview
 
 ```
